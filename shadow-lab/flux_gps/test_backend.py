@@ -9,17 +9,25 @@ from unittest.mock import patch
 from PIL import Image
 import backend
 
-async def call(path,body=b''):
+async def call(path,body=b'',headers=()):
     events=[]
     async def receive():
         return {'type':'http.request','body':body,'more_body':False}
     async def send(event):
         events.append(event)
     await backend.app(dict(type='http',method='POST' if body else 'GET',path=path,scheme='http',
-        query_string=b'',headers=[(b'content-type',b'multipart/form-data; boundary=example')]),receive,send)
+        query_string=b'',headers=[*headers,(b'content-type',b'multipart/form-data; boundary=example')]),receive,send)
     return events[0]['status'],b''.join(e.get('body',b'') for e in events)
 
 class BackendTests(unittest.TestCase):
+    def test_protected_routes(self):
+        with patch.dict(backend.os.environ,{'VEHICLE_API_KEY':'test-secret'}):
+            url='/v1/images/00000000-0000-0000-0000-000000000000/gps'
+            self.assertEqual(asyncio.run(call(url))[0],401)
+            self.assertEqual(asyncio.run(call(url,headers=[(b'authorization',b'Bearer test-secret')]))[0],404)
+            self.assertEqual(asyncio.run(call('/'))[0],200)
+
+    @patch.dict(backend.os.environ,{'VEHICLE_API_KEY':''})
     def test_default_and_premium_http(self):
         buf=io.BytesIO()
         Image.new('RGB',(80,80),'white').save(buf,'PNG')

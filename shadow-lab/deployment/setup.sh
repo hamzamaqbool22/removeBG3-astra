@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")"
+if [[ ! -d shadow-lab/gps ]]; then cd ../..; fi
 if [[ "$(uname -s)" != Linux ]]; then
   echo 'Run setup on your Vast.ai Linux GPU instance.' >&2
   exit 1

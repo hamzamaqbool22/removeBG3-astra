@@ -2,13 +2,14 @@
 from io import BytesIO
 from pathlib import Path
 import secrets
+import os
 import subprocess
 import sys
 import tempfile
 import threading
 from uuid import UUID, uuid4
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Depends, Header, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from PIL import Image
 from common import ROOT, read_json, write_json
@@ -19,6 +20,25 @@ BUSY = threading.Lock()
 MAX_BYTES = 25*1024*1024
 FILES = {'flux':'001-car/flux.png','gps':'001-car/final.png',
          'own':'001-car/own.png','background':'backgrounds/001-car.png'}
+
+
+def authorize(authorization: str = Header(default='')):
+    key = os.environ.get('VEHICLE_API_KEY')
+    if key and not secrets.compare_digest(authorization.encode(), ('Bearer '+key).encode()):
+        raise HTTPException(401, 'Invalid API key')
+
+
+@app.get('/')
+def root():
+    return {'status': 'api is running'}
+
+
+@app.get('/health')
+def health():
+    # The supervisor only starts this API after the model service responds.
+    if not (ROOT/'.cache/resident/service.sock').is_socket():
+        raise HTTPException(503, 'Model service unavailable')
+    return {'ok': True}
 
 
 def execute(data, premium, job):
@@ -33,7 +53,7 @@ def execute(data, premium, job):
             subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=True)
 
 
-@app.post('/v1/images')
+@app.post('/v1/images', dependencies=[Depends(authorize)])
 def process(image: UploadFile = File(...), premium: bool = Form(False)):
     if not BUSY.acquire(blocking=False):
         raise HTTPException(429,'GPU busy. Retry after the current request.',headers={'Retry-After':'5'})
@@ -67,7 +87,7 @@ def process(image: UploadFile = File(...), premium: bool = Form(False)):
         BUSY.release()
 
 
-@app.get('/v1/images/{job_id}/{variant}')
+@app.get('/v1/images/{job_id}/{variant}', dependencies=[Depends(authorize)])
 def download(job_id: UUID, variant: str):
     job = OUTPUT/str(job_id)
     if variant not in FILES or not (job/'response.json').is_file():

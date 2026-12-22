@@ -1,0 +1,275 @@
+VEHICLE STUDIO  |  VAST.AI
+
+Existing installation with Flux and GPS already set up
+Stop the running service before updating. Upload vehicle-studio.zip to /workspace.
+  cd /workspace/vast-ai-startup
+  python3 -m zipfile -e /workspace/vehicle-studio.zip .
+  .venv-gps/bin/python -m pip install -r shadow-lab/flux_gps/api-requirements.txt
+  .venv-gps/bin/python -m pip check
+
+Fresh installation with Python 3.11 or 3.12
+  mkdir -p /workspace/vast-ai-startup
+  cd /workspace/vast-ai-startup
+  python3 -m zipfile -e /workspace/vehicle-studio.zip .
+  bash setup.sh
+
+Start the GPU service in terminal 1 with the previous benchmark's U2Net choices
+  cd /workspace/vast-ai-startup
+  bash serve.sh --original-seg-model u2net --generated-seg-model u2net
+
+After READY, use terminal 2 for batch processing or the local API
+  cd /workspace/vast-ai-startup
+  bash warm-run.sh --limit 1 --premium
+  bash api.sh
+
+For a default batch, use bash warm-run.sh. Add --premium for a third image.
+The API works while api.sh is running. In another terminal, try
+  cd /workspace/vast-ai-startup
+  curl -F image=@images/back.png http://127.0.0.1:8000/v1/images
+  curl -F image=@images/back.png -F premium=true http://127.0.0.1:8000/v1/images
+
+FRONTEND CONTRACT
+POST /v1/images accepts multipart image (JPEG/PNG/WebP, max 25 MiB, 24 MP)
+and optional boolean premium. It waits for processing and returns JSON with id,
+premium, images.flux, images.gps, optional images.own, background, pipeline_seconds.
+Image values are relative GET URLs on this server. Use /docs for interactive testing.
+The background is a stored asset, separate from the two or three vehicle results.
+The GPU accepts one API job at a time. HTTP 429 means busy. Avoid concurrent CLI runs.
+This is a loopback-only backend. Use a trusted server proxy or SSH tunnel to reach
+it remotely. It trusts the premium flag. Enforce account entitlement in the trusted
+server before forwarding requests. No billing, authentication or public hosting is
+included. Files persist in outputs/api/<id> until removed or the instance is lost.
+Copy desired results and backgrounds before destroying an instance.
+
+CODE MAP
+shadow-lab/flux_gps/backend.py handles uploads and image retrieval.
+shadow-lab/flux_gps/run.py coordinates the pipeline and selects the premium branch.
+flux_worker.py makes the two Flux edits. segment_worker.py extracts both masks.
+common.py restores coordinates and composites the original car.
+resident.py, resident_worker.py and flux_memory.py manage GPU ownership and weights.
+shadow-lab/gps/infer.py and imaging.py generate and transfer GPS shadow darkness.
+vehicle_pipeline/original_shadow.py is the existing custom method. shadow_selection.py,
+source_shadow.py and contact_shadow.py recover and complete the ground shadow.
+Both custom outputs reuse the same clean background and source vehicle mask.
+They independently check fully opaque pixels. Soft edges and missed parts depend on
+mask accuracy. The source shadow may disagree with the generated scene lighting.
+
+CLEAN OUTPUTS (DEFAULT)
+Successful photo folders contain final.png and flux.png, plus own.png for premium.
+final.png is the original-car-preserving GPS result.
+flux.png is Flux's first edited scene, WITH the generated car still present.
+Flux may change vehicle details: that version has no original-pixel guarantee.
+The reusable background is kept separately in backgrounds/<photo-folder>.png inside each run.
+Uploaded photos and previous runs are not deleted. JSON/log reports move under
+<run>/diagnostics/<photo>/; root timings.txt and summary.json remain available.
+Failed cases retain intermediate files for diagnosis.
+To keep all images, use bash warm-run.sh --keep-stages (or run.sh --keep-stages).
+Create reference runs for --reuse-run/compare.sh with --keep-stages. Comparisons
+keep stages automatically. Older detailed filename lists below apply to that mode.
+Intermediates are still used and written during inference, then removed; this is
+an output cleanup change, not a promised major speed improvement.
+
+FASTER FLUX PARKING (DEFAULT: --flux-memory cpu-master)
+The service retains original CPU parameter storage while Flux runs on the GPU.
+After generation it restores references to the unchanged CPU weights and releases
+the GPU storage, avoiding the large GPU-to-CPU weight copy. Small mutable buffers
+still copy normally. Precision, Flux steps, GPS steps and foreground checks are
+unchanged. This is for inference only, not training or runtime weight updates.
+It retains roughly the Flux parameter size in RAM during GPU generation: 64 GB
+system RAM is recommended. No additional model downloads are needed.
+resident-prepare.json now splits CPU restoration, garbage collection, cache release
+and synchronization. Actual latency/quality must be measured on the GPU instance.
+Fallback: restart serve.sh with --flux-memory copy-back for the previous method.
+
+PERSISTENT MODE — START ONCE, SEND REPEATED REQUESTS
+
+Terminal 1:
+  cd /workspace/vast-ai-startup
+  bash serve.sh
+Wait for READY. Leave that terminal open (or run it inside tmux).
+The service keeps Flux and GPS weights in RAM in their existing isolated Python
+processes. It moves them onto the GPU in turn; weights and precision are unchanged.
+Segmentation runs in short-lived processes: each exits before Flux/GPS proceeds,
+so ONNX Runtime cannot retain GPU allocations across stages. Segmentation weights
+reload each request; Flux and GPS still stay loaded in system RAM. This trades some
+startup time for reliable GPU memory release without changing image quality settings.
+Adequate system RAM is still required (64 GB recommended).
+Do NOT run the old batch commands or comparisons alongside the resident service.
+
+Terminal 2:
+  cd /workspace/vast-ai-startup
+  bash warm-run.sh --limit 1
+  bash warm-run.sh --limit 1
+The first request includes warm-up. Compare the second request's wall time.
+Each creates a new output folder and retains the original-car preservation check.
+Run all photos: bash warm-run.sh
+Default final output: <run>/<photo>/final.png (08-final.png with --keep-stages).
+All diagnostics are still saved; request wall time includes saving, not just GPU work.
+There is no guaranteed sub-20-second latency. No steps/resolution were reduced.
+
+Default: BiRefNet GPU for both masks. To use U2Net for both, restart Terminal 1:
+  bash serve.sh --original-seg-model u2net --generated-seg-model u2net
+warm-run.sh automatically inherits the service's segmentation configuration.
+Separate models and --seg-device cpu are supported at service startup.
+A change of segmentation model requires stopping/restarting the service.
+
+Stop safely when idle: bash serve.sh --stop
+Or Ctrl+C in Terminal 1. Worker processes are terminated and GPU memory released.
+Status: bash serve.sh --status
+Logs and one-time loading timings: .cache/resident/
+Per run: resident-prepare.json records GPS parking, Flux transfers and segmentation;
+07-gps/resident-timing.json records GPS transfer and execution. These include
+nested durations: do not sum them with their component model reports.
+resident-service-startup.json records the separate service initialization cost.
+
+timings.txt wall time includes transfers, composition, validation and disk writes.
+The service uses an authenticated local Unix socket only; it opens no public port.
+CUDA/OOM failures stop the service instead of reusing a damaged GPU context.
+If a stage exceeds VRAM, stop the service and retain its logs;
+try U2Net only if its cutout quality is acceptable. No silent CPU fallback occurs.
+
+FLUX KLEIN 4B + GPS ZERO — ORIGINAL VEHICLE PIPELINE
+
+EXISTING VAST INSTANCE
+Upload vehicle-studio.zip to /workspace. Stop any previous batch first.
+Extract into your EXISTING project folder so models and photos are reused:
+
+  cd /workspace/vast-ai-startup
+  python3 -m zipfile -e /workspace/vehicle-studio.zip .
+  bash setup.sh
+  bash run.sh --limit 1
+
+Extraction updates code and launchers. It does not include or replace images,
+outputs, Python environments, or model caches. Your previous results stay saved.
+
+FRESH INSTANCE
+Linux RTX 3090/4090 24 GB, Python 3.11/3.12. Recommend 64 GB RAM, 120 GB disk.
+This is a starting configuration, not a measured guarantee of speed or peak memory.
+Both environments install their own Torch packages. Flux has an additional model
+and text encoder download. Have at least 50 GiB free before setup on a fresh install.
+Need git, Python venv support and libgomp1. On Ubuntu as root:
+  apt-get update
+  apt-get install -y git python3-venv libgomp1
+Choose a template with Python 3.11/3.12; Ubuntu's default version may differ.
+
+  mkdir -p /workspace/vast-ai-startup
+  cd /workspace/vast-ai-startup
+  python3 -m zipfile -e /workspace/vehicle-studio.zip .
+  bash setup.sh
+
+Upload original photos directly into images/, then bash run.sh --limit 1.
+No Hugging Face token is bundled. If the model host requests authentication,
+use HF_TOKEN in your shell; never put tokens in a ZIP or send them in chat.
+
+RUN ALL PHOTOS
+  bash run.sh
+
+CUSTOM SCENE
+  bash run.sh --scene "a clean outdoor dealership lot with level asphalt, distant trees and a low showroom, natural daylight"
+
+OTHER OPTIONS
+  --images /workspace/cars   Use another folder (nonrecursive).
+  --flux-size 1024           More background detail; default 768 favors speed.
+  --flux-offload             Lower Flux GPU memory, potentially slower.
+  --cpu-threads 4            CPU segmentation threads (default 4).
+  --limit 1                 Start with first photo in filename order.
+  --removal-margin 0.7       Expand nearby ground cleanup; default 0.5.
+  --seed 42                 Reproducible seed configuration.
+  --gps-steps 50            GPS default; Flux stays at distilled 4 steps per edit.
+  --out /workspace/test-01   New output folder; existing folders are refused.
+
+SEGMENTATION OPTIONS (GPU DEFAULT)
+Both jobs default to birefnet-general on CUDA. CPU is available with --seg-device cpu.
+Choose each model independently: birefnet-general, u2net, or lightweight u2netp.
+
+  bash run.sh --limit 1 --original-seg-model birefnet-general --generated-seg-model u2netp
+
+Execution: Flux exits, segmentation runs, segmentation exits, then GPS runs.
+There is no simultaneous GPU model use. Identical segmentation models share one
+session for both roles; different models use separate processes. Each session is
+reused across the batch. GPU mode refuses a CPU-only session.
+New U2Net weights download on first use; this time is INCLUDED in startup timings.
+For representative cached speed, repeat after the first download.
+
+CONTROLLED COMPARISONS — NO FLUX REGENERATION
+Use a previous outputs/flux-gps/<timestamp> folder as the reference.
+
+  bash compare.sh --reuse-run outputs/flux-gps/<timestamp>
+
+This runs four GPU configurations: BiRefNet/BiRefNet, u2net/u2net,
+u2netp/u2netp, and BiRefNet/u2netp. Default: first photo only.
+Add --all-pairs for all nine pairs, --include-cpu for a BiRefNet CPU baseline,
+or --limit 0 to use all reference photos. This performs multiple GPS runs.
+It can take several minutes. Ctrl+C stops the current comparison.
+
+Or run a single configuration against the saved scene:
+  bash run.sh --reuse-run outputs/flux-gps/<timestamp> --generated-seg-model u2netp
+
+Saved originals, scene/removal images, GPS seed/steps and cleanup margin stay fixed.
+No source outputs are modified. Results go to new folders. Reuse timings exclude
+Flux generation: DO NOT interpret them as fresh full-pipeline latency. Run normally
+without --reuse-run to measure the complete workflow after selecting a model.
+
+TIMINGS AND QUALITY
+Each run has timings.txt (readable), timings.csv (per image), summary.json and
+worker-timings.json (includes subprocess startup/exit). Model loading is separate
+in segmentation-*-startup.json. Per-image segmentation JSON records model,
+requested device, actual providers, prediction/refinement time and pass count.
+The first prediction includes any warm-up; no hidden warm-up is excluded.
+Original car masking may use an adaptive second pass, recorded in inference_details.
+Peak GPU allocation in existing Flux/GPS reports is NOT ONNX Runtime peak memory.
+comparison.csv/comparison.json aggregate comparison runs without ranking quality.
+10-segmentation-comparison.jpg shows original/generated cutouts on white/dark.
+Inspect mirrors, tyres, thin parts and windows; preserving opaque pixels alone
+cannot prove a correct mask. Lighter models may lose vehicle parts.
+
+OUTPUTS: outputs/flux-gps/<timestamp>/<number>-<photo>/
+00-original.png                 EXIF-oriented original RGB; never rescaled
+01-original-mask.png            Vehicle alpha mask
+01-original-cutout.png          Original vehicle RGBA
+02-flux-reference.png           Smaller padded reference; original stays full-size
+03-scene.png                    Flux scene with temporary generated vehicle
+03-generated-vehicle-mask.png   Mask of temporary vehicle
+04-removal-candidate.png        Flux edit removing vehicle and cast shadow
+05-removal-region.png           Heuristic region used to blend the removal edit
+05-clean-background.png         Scene with removal applied only in that region
+06-original-car-composite.png   Original vehicle at original coordinates
+07-gps/                        Raw GPS, opacity, shadow mask, report, comparison
+08-final.png                    Full-resolution vehicle + transferred GPS shadow
+09-stage-comparison.jpg         Original, scene, background, final comparison
+
+Also saved: model-size edits, prompts, coordinates, per-stage timings and logs.
+Run summary.json records success/failure and original-car pixel checks.
+*_worker.log shows live segmentation/Flux progress; gps.log shows diffusion progress.
+For example: tail -f outputs/flux-gps/<timestamp>/flux_worker.log
+
+WHAT IS GUARANTEED VS WHAT NEEDS REVIEW
+Opaque pixels (alpha=255) are checked against 00-original.png before accepting
+08-final.png. No resizing, colour enhancement or generated car pixels are applied
+to this opaque foreground. Soft edges blend with the background. Windows, fine
+parts and reflections depend on mask accuracy; original reflections remain.
+GPS raw output can change the car, but only shadow darkness reaches the final.
+
+Flux reference editing is NOT a calibrated camera/perspective solver. Its removal
+edit is NOT a mask-native inpainting model. We explicitly blend its output inside
+a saved heuristic removal region to preserve the rest of the scene. That region
+covers both silhouettes and nearby ground; it cannot guarantee every generated
+shadow is removed. Inspect 03/04/05 for ghosts, old shadows and ground mismatch.
+If necessary, try a larger removal margin or regenerate with another seed/scene.
+Do not treat an 'ok' status as automatic visual-quality approval.
+
+MODEL/DEPENDENCY PROVENANCE
+Flux: black-forest-labs/FLUX.2-klein-4B, distilled four-step model, revision
+  e7b7dc27f91deacad38e78976d1f2b499d76a294 (Apache-2.0 model card).
+https://huggingface.co/black-forest-labs/FLUX.2-klein-4B
+Flux uses a separate .venv-flux (Diffusers 0.37.1 / Transformers 4.57.6).
+GPS remains in .venv-gps with its previous pinned dependencies/checkpoints.
+See shadow-lab/gps/README.md for GPS provenance and model terms.
+Setup downloads only the needed component folders, not training data.
+
+FAILURES
+Completed stages are retained. New runs use new timestamped folders; there is
+no automatic resume. CUDA failures stop reuse. Ctrl+C stops the active worker group.
+If Flux runs out of memory, stop other GPU work and retry --flux-offload.
+If setup fails, retain the complete traceback. Setup can be rerun after fixing
+its reported error. Local tests do not establish CUDA compatibility or quality.

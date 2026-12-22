@@ -1,0 +1,5 @@
+
+.cleanup-backup/
+.preview-masks/
+previews/
+__pycache__/

@@ -1,0 +1,46 @@
+"""Exercise the actual ASGI routes with only the GPU job replaced."""
+import asyncio
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from PIL import Image
+import backend
+
+async def call(path,body=b''):
+    events=[]
+    async def receive():
+        return {'type':'http.request','body':body,'more_body':False}
+    async def send(event):
+        events.append(event)
+    await backend.app(dict(type='http',method='POST' if body else 'GET',path=path,scheme='http',
+        query_string=b'',headers=[(b'content-type',b'multipart/form-data; boundary=example')]),receive,send)
+    return events[0]['status'],b''.join(e.get('body',b'') for e in events)
+
+class BackendTests(unittest.TestCase):
+    def test_default_and_premium_http(self):
+        buf=io.BytesIO()
+        Image.new('RGB',(80,80),'white').save(buf,'PNG')
+        def fake(data,premium,job):
+            self.assertEqual(data,buf.getvalue())
+            job.mkdir()
+            for key,relative in backend.FILES.items():
+                if key=='own' and not premium: continue
+                target=job/relative
+                target.parent.mkdir(exist_ok=True)
+                target.write_bytes(data)
+            backend.write_json(job/'summary.json',dict(status='complete',wall_seconds=1))
+        with tempfile.TemporaryDirectory() as tmp,patch.object(backend,'OUTPUT',Path(tmp)),patch.object(backend,'execute',fake):
+            for premium in (False,True):
+                body=b'--example\r\nContent-Disposition: form-data; name="image"; filename="car.png"\r\n\r\n'+buf.getvalue()+b'\r\n'
+                if premium:body+=b'--example\r\nContent-Disposition: form-data; name="premium"\r\n\r\ntrue\r\n'
+                status,data=asyncio.run(call('/v1/images',body+b'--example--\r\n'))
+                self.assertEqual(status,200,data)
+                result=json.loads(data)
+                self.assertEqual(set(result['images']),{'flux','gps','own'} if premium else {'flux','gps'})
+                for url in [result['background'],*result['images'].values()]:
+                    self.assertEqual(asyncio.run(call(url)),(200,buf.getvalue()))
+                if not premium:
+                    self.assertEqual(asyncio.run(call('/v1/images/'+result['id']+'/own'))[0],404)

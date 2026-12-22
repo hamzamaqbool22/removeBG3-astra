@@ -4,7 +4,7 @@ import sys
 import unittest
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from source_first import choose_shadow, expand_ground_shadow, deepen_weak_footprint, finish_ground_shadow
+from vehicle_pipeline.shadow_selection import choose_shadow, expand_ground_shadow, deepen_weak_footprint, finish_ground_shadow
 
 
 class SourceFirstChecks(unittest.TestCase):

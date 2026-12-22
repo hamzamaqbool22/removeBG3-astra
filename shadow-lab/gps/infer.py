@@ -45,7 +45,9 @@ class GPSRunner:
 
         from checkpoint import load_checkpoint as load
 
-        with torch.inference_mode():
+        # Persistent models must own normal tensors with version counters.
+        # Inference mode is reserved for run(), not model construction/transfers.
+        with torch.no_grad():
             pipe = StableDiffusionXLPipeline.from_pretrained(
                 str(CACHE / 'base'), variant='fp16', torch_dtype=dtype,
                 local_files_only=True, add_watermarker=False).to('cuda')
@@ -120,7 +122,20 @@ class GPSRunner:
             torch.cuda.empty_cache()
             print(f'GPS models loaded once in {self.load_seconds:.1f}s', flush=True)
 
-    def run(self, input_folder, output_folder, samples=1, steps=50, seed=42, geometry_mode="learned"):
+    def move_to(self, device):
+        """Move persistent model state without changing its precision or weights."""
+        import torch
+        for name in ('unet','vae','controlnet','projection','classifier','regressor','post'):
+            getattr(self, name).to(device=device)
+        self.prompt = self.prompt.to(device=device)
+        self.pooled = self.pooled.to(device=device)
+        torch.cuda.synchronize()
+        if device == 'cpu':
+            gc.collect()
+            torch.cuda.empty_cache()
+        return self
+
+    def run(self, input_folder, output_folder, samples=1, steps=50, seed=42, geometry_mode="zero"):
         if geometry_mode not in ('learned', 'zero'):
             raise ValueError('geometry_mode must be learned or zero')
         import torch
@@ -159,7 +174,7 @@ class GPSRunner:
             predicted_region = geometry_region(pred, fg)
             Image.fromarray(predicted_region*255).save(args.out/'predicted-geometry-region.png')
             # Explicit ablation: upstream fills an astype copy, leaving its fifth
-            # conditioning channel zero. Keep this selectable until GPU validation.
+            # conditioning channel zero. Zero is the default after the front-view GPU comparison; learned remains selectable.
             region = predicted_region if geometry_mode == 'learned' else np.zeros_like(predicted_region)
             Image.fromarray(region*255).save(args.out/'geometry-region.png')
             control_image = torch.cat([condition,torch.from_numpy(region.astype(np.float32))[None,None].cuda()],dim=1).to(dtype)
@@ -261,7 +276,7 @@ def main():
     parser.add_argument('--samples', type=int, default=1)
     parser.add_argument('--steps', type=int, default=50)
     parser.add_argument('--seed', type=int, default=42)
-    parser.add_argument('--geometry-mode', choices=('learned','zero'), default='learned')
+    parser.add_argument('--geometry-mode', choices=('learned','zero'), default='zero')
     args = parser.parse_args()
     if not 1 <= args.samples <= 8 or not 1 <= args.steps <= 100:
         parser.error('Use 1–8 samples and 1–100 steps')

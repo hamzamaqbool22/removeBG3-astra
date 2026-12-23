@@ -7,7 +7,7 @@ After pushing the branch, run these commands in the Vast terminal with the old s
     cd /workspace/removeBG3-astra
     git switch codex/vast-service
     git pull --ff-only origin codex/vast-service
-    bash shadow-lab/vast/test-startup.sh --eight-views --premium
+    bash shadow-lab/vast/test-startup.sh --eight-views --premium --ai-shadows
 
 The first BiRefNet run downloads its weights if uncached. The terminal timing
 report lists each model separately. Restart a running service after changing its
@@ -15,19 +15,27 @@ model settings. To test the previous standalone configuration explicitly, pass
 `--original-seg-model u2net`.
 
 The command checks the exact eight names in images/ and ignores extra photos.
-Method A uses two FLUX edits per image and extracts the shadow on the CPU.
-The optional --premium flag adds the CPU source/contact shadow using the same
-background. Method B remains available with --shadow-method direct.
+All variants share a background and two FLUX calls per fresh photo. The raw
+`flux.png` reference may change the vehicle. Each shadow output restores and
+checks every nonzero pixel of the original mask against the decoded original.
+Inspect masks for missing parts. Use `--keep-stages` for diagnostic files.
 
-The terminal prints the stage timings in seconds and total wall time. Each run
-creates a new outputs/flux-gps/<timestamp>/ with timings.txt and timings.csv.
-Batch average includes shared costs and is different from single-photo latency.
-The CSV records shadow_seconds for Method A or B, own_compute_seconds for the
-custom method, and own_seconds including its file operations.
+| Terminal | Multipart field | File | API key under images | Shadow |
+| --- | --- | --- | --- | --- |
+| Default | Omit both flags | final.png | final | Own source/contact algorithm |
+| --premium | premium=true | premium.png | premium | Method A extraction |
+| --ai-shadows | ai_shadows=true | ai-shadow.png | ai_shadows | CarShadowNet v1 |
 
-Each successful photo has flux.png (AI reference), final.png (Method A by default)
-and, with --premium, own.png. Only the two protected outputs restore and verify
-every pixel covered by the original mask. Inspect the cutout for missed details.
+Both flags add outputs independently. The AI flag loads the CPU model once per
+batch or API request, downloading verified files to `.cache/carshadow` on first
+use. Method B remains available via `--shadow-method direct` for CLI experiments.
+
+Check `outputs/flux-gps/<timestamp>/comparison.jpg` after a successful eight-view
+batch. Each run includes `timings.txt` and `timings.csv`. The CSV reports
+`shadow_seconds`, `premium_seconds`, `ai_shadows_seconds` and combined
+`save_seconds`. Batch averages include startup costs. Model loading and individual
+save times are in `summary.json`.
+
 Delete no caches when updating. For a fresh terminal-only installation run
 bash shadow-lab/flux_gps/setup.sh before the first test.
 
@@ -47,7 +55,7 @@ instructions are in diagnostics/<photo>/flux-prompts.json for compact runs.
 When the local API is running, send the prompt as an optional multipart field
 (up to 4096 characters). Use --form-string to pass the description literally.
 
-    curl -fsS -F image=@images/front.png -F premium=true \
+    curl -fsS -F image=@images/front.png -F premium=true -F ai_shadows=true \
       --form-string "prompt=Airy showroom, matte gray concrete floor, soft daylight" \
       http://127.0.0.1:8000/v1/images
 
@@ -79,10 +87,10 @@ Wait for VEHICLE API READY. Stop following the log with Ctrl+C.
 
     cd /workspace/removeBG3-astra
     curl -fsS http://127.0.0.1:8000/health
-    curl -fsS -F image=@images/back.png -F premium=true http://127.0.0.1:8000/v1/images
+    curl -fsS -F image=@images/back.png -F premium=true -F ai_shadows=true http://127.0.0.1:8000/v1/images
 
 Upload a real photo first. Add the bearer header if configured. The JSON contains
-relative image URLs. Jobs live under outputs/api. Check flux, final, own and the
+relative image URLs. Jobs live under outputs/api. Check flux, final, premium, ai_shadows and the
 clean background visually. Health confirms service startup, not a GPU quality test.
 Only one API job runs at a time. A second request gets HTTP 429. For CLI testing
 when idle, use bash shadow-lab/vast/test-startup.sh --limit 1 --premium.
@@ -97,7 +105,7 @@ Wait for it to exit, then run bash shadow-lab/vast/onstart.sh. The script
 backgrounds the launcher. Logs append to /workspace/vehicle-startup.log.
 If model setup fails, correct the error and rerun the same script. To force a
 setup refresh, remove only .cache/vehicle-install while stopped. No ZIP needed.
-Defaults use BiRefNet General for the original photo and U2Net for the generated scene, Flux CPU master weights and CPU shadow extraction. Use `--shadow-method direct` for direct pavement. The API returns `images.final` instead of `images.gps`. The historic .venv-gps folder now hosts segmentation and CPU processing.
+Defaults use BiRefNet General for the original photo and U2Net for the generated scene, Flux CPU master weights and CPU source/contact shadows. Use `--shadow-method direct` for direct pavement. The API returns `images.final` instead of `images.gps`. The historic .venv-gps folder now hosts segmentation and CPU processing.
 Override ORIGINAL_MODEL and GENERATED_MODEL through template environment variables.
 
 ## Terminal-only test

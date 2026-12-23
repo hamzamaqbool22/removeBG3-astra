@@ -36,27 +36,36 @@ class BackendTests(unittest.TestCase):
     def test_default_and_premium_http(self):
         buf=io.BytesIO()
         Image.new('RGB',(80,80),'white').save(buf,'PNG')
-        def fake(data,premium,job,prompt):
+        def fake(data,premium,job,prompt,ai_shadows):
             self.assertEqual(prompt, text.strip())
             self.assertEqual(data,buf.getvalue())
             job.mkdir()
             for key,relative in backend.FILES.items():
-                if key=='own' and not premium: continue
+                if key=='premium' and not premium: continue
+                if key=='ai_shadows' and not ai_shadows: continue
                 target=job/relative
                 target.parent.mkdir(exist_ok=True)
                 target.write_bytes(data)
             backend.write_json(job/'summary.json',dict(status='complete',wall_seconds=1))
         with tempfile.TemporaryDirectory() as tmp,patch.object(backend,'OUTPUT',Path(tmp)),patch.object(backend,'execute',fake):
-            for premium, text in [(False,''), (True,'   '), (False,' a sunny café terrace '), (True,'snowy mountains')]:
+            for premium, ai, text in [(False,False,''), (True,False,'   '), (False,True,' a sunny café terrace '), (True,True,'snowy mountains')]:
 
                 body=b'--example\r\nContent-Disposition: form-data; name="image"; filename="car.png"\r\n\r\n'+buf.getvalue()+b'\r\n'
                 if text:
                     body += b'--example\r\nContent-Disposition: form-data; name="prompt"\r\n\r\n'+text.encode()+b'\r\n'
                 if premium:body+=b'--example\r\nContent-Disposition: form-data; name="premium"\r\n\r\ntrue\r\n'
+                if ai:body+=b'--example\r\nContent-Disposition: form-data; name="ai_shadows"\r\n\r\ntrue\r\n'
                 status,data=asyncio.run(call('/v1/images',body+b'--example--\r\n'))
                 self.assertEqual(status,200,data)
                 result=json.loads(data)
-                self.assertEqual(set(result['images']),{'flux','final','own'} if premium else {'flux','final'})
+                expected={'flux','final'}
+                for key,enabled in [('premium',premium),('ai_shadows',ai)]:
+                    self.assertEqual(result[key],enabled)
+                    if enabled:
+                        expected.add(key)
+                    else:
+                        self.assertEqual(asyncio.run(call('/v1/images/'+result['id']+'/'+key))[0],404)
+                self.assertEqual(set(result['images']),expected)
                 for url in [result['background'],*result['images'].values()]:
                     self.assertEqual(asyncio.run(call(url)),(200,buf.getvalue()))
                 if not premium:
@@ -69,3 +78,8 @@ class BackendTests(unittest.TestCase):
             args = launch.call_args.args[0]
             self.assertEqual(args[-1], '--prompt=' + prompt)
             self.assertNotIn('--premium', args)
+            self.assertNotIn('--ai-shadows', args)
+            backend.execute(b'photo', True, Path(tmp)/'both', '', True)
+            args = launch.call_args.args[0]
+            self.assertIn('--premium', args)
+            self.assertIn('--ai-shadows', args)

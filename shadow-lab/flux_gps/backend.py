@@ -19,7 +19,8 @@ OUTPUT = ROOT/'outputs/api'
 BUSY = threading.Lock()
 MAX_BYTES = 25*1024*1024
 FILES = {'flux':'001-car/flux.png','final':'001-car/final.png',
-         'own':'001-car/own.png','background':'backgrounds/001-car.png'}
+         'premium':'001-car/premium.png', 'ai_shadows':'001-car/ai-shadow.png',
+         'background':'backgrounds/001-car.png'}
 
 
 def authorize(authorization: str = Header(default='')):
@@ -41,7 +42,7 @@ def health():
     return {'ok': True}
 
 
-def execute(data, premium, job, prompt):
+def execute(data, premium, job, prompt, ai_shadows=False):
     with tempfile.TemporaryDirectory() as tmp:
         # Keep the original bytes, including EXIF orientation, until the runner reads them.
         (Path(tmp)/'car.png').write_bytes(data)
@@ -51,12 +52,15 @@ def execute(data, premium, job, prompt):
             command.append('--prompt=' + prompt)
         if premium:
             command.append('--premium')
+        if ai_shadows:
+            command.append('--ai-shadows')
         with job.with_suffix('.log').open('w') as log:
             subprocess.run(command, stdout=log, stderr=subprocess.STDOUT, check=True)
 
 
 @app.post('/v1/images', dependencies=[Depends(authorize)])
-def process(image: UploadFile = File(...), premium: bool = Form(False),
+def process(image: UploadFile = File(...), premium: bool = Form(False, description='Also return Method A'),
+            ai_shadows: bool = Form(False, description='Also return CarShadowNet v1'),
             prompt: str = Form('', max_length=4096, description='Optional background description')):
     prompt = prompt.strip()
     if '\x00' in prompt:
@@ -77,13 +81,13 @@ def process(image: UploadFile = File(...), premium: bool = Form(False),
         job = OUTPUT/str(uuid4())
         OUTPUT.mkdir(parents=True,exist_ok=True)
         try:
-            execute(data,premium,job,prompt)
+            execute(data,premium,job,prompt,ai_shadows)
             summary = read_json(job/'summary.json')
-            keys = ['flux','final'] + (['own'] if premium else [])
+            keys = ['flux','final'] + (['premium'] if premium else []) + (['ai_shadows'] if ai_shadows else [])
             if summary['status']!='complete' or not all((job/FILES[k]).is_file() for k in keys+['background']):
                 raise ValueError('Incomplete output')
             prefix = '/v1/images/'+job.name+'/'
-            result = dict(id=job.name, premium=premium, images={k:prefix+k for k in keys},
+            result = dict(id=job.name, premium=premium, ai_shadows=ai_shadows, images={k:prefix+k for k in keys},
                           background=prefix+'background', pipeline_seconds=summary['wall_seconds'])
             write_json(job/'response.json',result)
             return result
@@ -96,9 +100,11 @@ def process(image: UploadFile = File(...), premium: bool = Form(False),
 @app.get('/v1/images/{job_id}/{variant}', dependencies=[Depends(authorize)])
 def download(job_id: UUID, variant: str):
     job = OUTPUT/str(job_id)
-    if variant not in FILES or not (job/'response.json').is_file():
+    # Keep previously returned URLs for older premium jobs working.
+    files = {**FILES, 'own':'001-car/own.png'}
+    if variant not in files or not (job/'response.json').is_file():
         raise HTTPException(404,'Image unavailable')
-    path = job/FILES[variant]
+    path = job/files[variant]
     if not path.is_file():
         raise HTTPException(404,'Image unavailable')
     return FileResponse(path,media_type='image/png')

@@ -15,7 +15,9 @@ import time
 import traceback
 from PIL import Image, ImageDraw, ImageOps
 from common import (ROOT, CACHE, DEFAULT_SCENE, read_json, write_json, save_image, reference_image,
-                    removal_mask, composite, assert_car_unchanged)
+                    removal_mask)
+
+sys.path.insert(0, str(ROOT))
 
 EXTENSIONS = {'.jpg','.jpeg','.png','.webp','.bmp','.tif','.tiff'}
 
@@ -80,8 +82,8 @@ def export_timings(folder, summary, manifest):
         row['save_seconds'] = case.get('save_seconds','')
         row['shadow_method'] = manifest['shadow_method']
         row['shadow_seconds'] = case.get('shadow_seconds','')
-        row['own_compute_seconds'] = case.get('own_shadow',{}).get('compute_seconds','')
-        row['own_seconds'] = case.get('own_shadow',{}).get('seconds','')
+        for key in ('premium','ai_shadows'):
+            row[key+'_seconds'] = case.get('variants',{}).get(key,{}).get('compute_seconds','')
         row['changed_pixels'] = case.get('protected_pixel_change','')
         rows.append(row)
     if rows:
@@ -100,11 +102,13 @@ def export_timings(folder, summary, manifest):
     for startup in summary['segmentation_startups']:
         lines.append(f"Segmentation load {startup['model']} ({','.join(startup['roles'])}): {startup['seconds']:.2f}s")
     lines.append('Seconds per stage. Shared startup, transfers and other IO count toward wall time.')
-    lines.append(f"Shadow method: {manifest['shadow_method']} | Premium: {manifest.get('premium', False)}")
+    lines.append(f"Shadow method: {manifest['shadow_method']} | Premium: {manifest.get('premium', False)} | AI: {manifest.get('ai_shadows', False)}")
+    if 'ai_load_seconds' in summary:
+        lines.append(f"CarShadowNet v1 CPU load: {summary['ai_load_seconds']:.2f}s")
     columns = [('scene','flux_scene_seconds'), ('remove','flux_removal_seconds'),
                ('mask1','original_seconds'), ('mask2','generated_seconds'),
                ('compose','composition_seconds'), ('shadow','shadow_seconds'),
-               ('save','save_seconds'), ('own+IO','own_seconds')]
+               ('premium','premium_seconds'), ('AI','ai_shadows_seconds'), ('save','save_seconds')]
     lines.append(f"{'Image':<20}" + ''.join(f'{label:>9}' for label, _ in columns))
     for row in rows:
         cells = [row[key] for _, key in columns]
@@ -133,7 +137,7 @@ def keep_deliverables(item):
         background.rename(saved/(item.name+'.png'))
     diagnostics=item.parent/'diagnostics'/item.name
     for path in list(item.rglob('*')):
-        if not path.is_file() or path in (item/'final.png',item/'flux.png',item/'own.png'):continue
+        if not path.is_file() or path in (item/'final.png',item/'flux.png',item/'premium.png',item/'ai-shadow.png'):continue
         if path.suffix.lower() in EXTENSIONS:
             path.unlink()
         else:
@@ -162,30 +166,77 @@ def prepare_composite(item, margin):
             np.asarray(generated_alpha), np.asarray(clean))
 
 
-def own_shadow(item):
-    """Render the existing source/contact shadow in the original canvas coordinates."""
-    sys.path.insert(0, str(ROOT))
+def shade(background, opacity, maximum=1.0):
+    if opacity.shape != background.shape[:2] or not np.isfinite(opacity).all():
+        raise ValueError('Invalid shadow map')
+    return np.uint8(np.rint(background * (1 - np.clip(opacity, 0, maximum)[..., None])))
+
+
+def render_variants(item, layers, row, method, premium, ai_predict):
     from vehicle_pipeline.original_shadow import shadow_from_photo
-    original = Image.open(item/'00-original.png').convert('RGB')
-    alpha = Image.open(item/'01-original-mask.png').convert('L')
-    bg = np.asarray(Image.open(item/'05-clean-background.png').convert('RGB'))
-    started = time.perf_counter()
-    shadow, mode = shadow_from_photo(np.asarray(original), np.asarray(alpha))
-    compute = time.perf_counter()-started
-    if shadow.shape != bg.shape[:2] or not np.isfinite(shadow).all():
-        raise ValueError('Invalid native shadow map')
-    shaded = np.uint8(np.rint(bg * (1 - np.clip(shadow, 0, .97)[..., None])))
-    result = composite(original, alpha, Image.fromarray(shaded))
-    delta = assert_car_unchanged(original, result, alpha)
-    save_checked(item/'own.png', np.array(result), np.asarray(original), np.asarray(alpha)>0)
-    return {'mode': mode, 'compute_seconds': compute, 'max_original_opaque_pixel_change': delta}
+    original, alpha, scene, generated, clean = layers
+    lock = alpha > 0
+    if not (alpha==255).any() or lock.all() or not (generated>127).any():
+        raise ValueError('Invalid vehicle masks')
+    variants = [('final', method, '08-final.png')]
+    if premium:
+        variants.append(('premium','extract','premium.png'))
+    if ai_predict is not None:
+        variants.append(('ai_shadows','carshadownet-v1','ai-shadow.png'))
+    row['variants'] = {}
+    row['save_seconds'] = 0.0
+    for key, mode, filename in variants:
+        tick = time.perf_counter()
+        if mode == 'own':
+            opacity, source = shadow_from_photo(original, alpha)
+            image = shade(clean, opacity, .97)
+            row['own_mode'] = source
+        elif mode == 'carshadownet-v1':
+            image = shade(clean, ai_predict(alpha))
+        else:
+            image, area = render(scene, clean, lock, generated, mode)
+            row['shadow_area'] = area
+            if area == 0:
+                print('WARNING: no shadow extracted for', row['name'], flush=True)
+        compute = time.perf_counter() - tick
+        tick = time.perf_counter()
+        changed = save_checked(item/filename, image, original, lock)
+        elapsed = time.perf_counter() - tick
+        row['variants'][key] = dict(method=mode, compute_seconds=compute,
+                                    save_seconds=elapsed, changed_pixels=changed)
+        row['save_seconds'] += elapsed
+        row[key+'_image'] = str(Path(item.name)/filename)
+    row['shadow_seconds'] = row['variants']['final']['compute_seconds']
+    row['protected_pixel_change'] = max(v['changed_pixels'] for v in row['variants'].values())
+
+
+def batch_comparison(folder, cases, method):
+    columns = [('Original','00-original.png'), ('FLUX reference','03-scene.png'),
+               ('Final - '+method,'08-final.png')]
+    for key,label,name in [('premium','Premium - Method A','premium.png'),
+                           ('ai_shadows','CarShadowNet v1','ai-shadow.png')]:
+        if key in cases[0]['variants']:
+            columns.append((label,name))
+    sheet = Image.new('RGB',(400*len(columns),324*len(cases)),'white')
+    draw = ImageDraw.Draw(sheet)
+    for i,row in enumerate(cases):
+        for j,(label,name) in enumerate(columns):
+            x,y = j*400,i*324
+            draw.text((x+5,y+5),row['name']+' / '+label,fill='black')
+            with Image.open(folder/row['folder']/name) as photo:
+                panel = ImageOps.contain(photo.convert('RGB'),(398,300))
+            sheet.paste(panel,(x+(400-panel.width)//2,y+24+(300-panel.height)//2))
+    sheet.save(folder/'comparison.jpg',quality=95)
 
 
 def comparison(item):
     panels = [('Original photo', '00-original.png'), ('Flux scene (generated car discarded)', '03-scene.png'),
               ('Clean background — check for remnants', '05-clean-background.png'),
-              ('Original car + pavement shadow', '08-final.png')]
-    sheet = Image.new('RGB', (1280, 1040), 'white')
+              ('Original car + default shadow', '08-final.png')]
+    for label, name in [('Premium - Method A','premium.png'),('CarShadowNet v1','ai-shadow.png')]:
+        if (item/name).exists():
+            panels.append((label,name))
+    sheet = Image.new('RGB', (1280, 520*((len(panels)+1)//2)), 'white')
     draw = ImageDraw.Draw(sheet)
     for i, (label, name) in enumerate(panels):
         x, y = (i%2)*640, (i//2)*520
@@ -217,7 +268,7 @@ def main():
     parser.add_argument('--flux-size', type=int, choices=(512,768,1024), default=768)
     parser.add_argument('--flux-offload', action='store_true', help='Lower VRAM, potentially slower')
     parser.add_argument('--cpu-threads', type=int, default=4)
-    parser.add_argument('--shadow-method', choices=('extract','direct'), default='extract')
+    parser.add_argument('--shadow-method', choices=('own','extract','direct'), default='own', help='Override the default final image method')
     parser.add_argument('--removal-margin', type=float, default=.5, help='Heuristic ground-edit expansion in vehicle-size units')
     parser.add_argument('--eight-views', action='store_true', help='Process exactly the eight named repository photos')
     parser.add_argument('--limit', type=int, default=0, help='Test first N photos; 0 means all')
@@ -226,7 +277,8 @@ def main():
     parser.add_argument('--generated-seg-model', choices=('birefnet-general','u2net','u2netp'), default='u2net')
     parser.add_argument('--reuse-run', type=Path, help='Reuse originals and Flux outputs from a previous run for controlled comparisons')
     parser.add_argument('--keep-stages', action='store_true', help='Keep all intermediate images for diagnosis/comparisons')
-    parser.add_argument('--premium', action='store_true', help='Also render the original source/contact shadow')
+    parser.add_argument('--premium', action='store_true', help='Also render Method A in premium.png')
+    parser.add_argument('--ai-shadows', action='store_true', help='Also render CarShadowNet v1 in ai-shadow.png')
     parser.add_argument('--persistent', action='store_true', help='Use the running local model service')
     args = parser.parse_args()
     args.scene = args.scene.strip()
@@ -286,7 +338,7 @@ def main():
     started = time.perf_counter()
     manifest = dict(scene=args.scene, seed=args.seed, flux_size=args.flux_size, flux_offload=args.flux_offload,
                     cpu_threads=args.cpu_threads, shadow_method=args.shadow_method, removal_margin=args.removal_margin,
-                    premium=args.premium, keep_stages=args.keep_stages, persistent=args.persistent, seg_device=args.seg_device, original_seg_model=args.original_seg_model, generated_seg_model=args.generated_seg_model,
+                    premium=args.premium, ai_shadows=args.ai_shadows, keep_stages=args.keep_stages, persistent=args.persistent, seg_device=args.seg_device, original_seg_model=args.original_seg_model, generated_seg_model=args.generated_seg_model,
                     reuse_run=str(args.reuse_run) if args.reuse_run else None, started_at=datetime.now(timezone.utc).isoformat(), cases=[])
     summary = {'persistent':args.persistent, 'status': 'running', 'cases': [], 'notes': 'GPU stages run sequentially; model loading is shared across images. Visual quality is not automatically accepted.'}
     try:
@@ -321,6 +373,13 @@ def main():
         write_json(folder/'manifest.json', manifest)
         write_json(folder/'summary.json', summary)
         tick = time.perf_counter()
+        ai_predict = None
+        if args.ai_shadows:
+            print('Loading CarShadowNet v1 on CPU', flush=True)
+            from carshadow import load_predictor
+            ai_predict = load_predictor(args.cpu_threads)
+            summary['ai_load_seconds'] = time.perf_counter()-tick
+            tick = time.perf_counter()
         if args.persistent:
             request({'command':'prepare','manifest':str(folder/'manifest.json')})
         else:
@@ -335,25 +394,10 @@ def main():
                 t = time.perf_counter()
                 original, alpha, scene, generated, clean = prepare_composite(item, args.removal_margin)
                 row['composition_seconds'] = time.perf_counter()-t
-                lock = alpha > 0
-                if not (alpha==255).any() or lock.all() or not (generated>127).any():
-                    raise ValueError('Invalid vehicle masks')
-                t = time.perf_counter()
-                final, area = render(scene, clean, lock, generated, args.shadow_method)
-                row['shadow_seconds'] = time.perf_counter()-t
-                row['shadow_area'] = area
-                if area == 0:
-                    print('WARNING: no shadow extracted for', row['name'], flush=True)
-                t = time.perf_counter()
-                row['protected_pixel_change'] = save_checked(item/'08-final.png',final,original,lock)
-                row['save_seconds'] = time.perf_counter()-t
+                render_variants(item, (original, alpha, scene, generated, clean), row,
+                                args.shadow_method, args.premium, ai_predict)
                 if args.keep_stages:
                     comparison(item)
-                if args.premium:
-                    t = time.perf_counter()
-                    row['own_shadow'] = own_shadow(item)
-                    row['own_shadow']['seconds'] = time.perf_counter()-t
-                    row['own_image'] = row['folder']+'/own.png'
                 row['background'] = (row['folder']+'/05-clean-background.png' if args.keep_stages
                                      else 'backgrounds/'+row['folder']+'.png')
                 row.update(status='ok', max_original_opaque_pixel_change=row['protected_pixel_change'])
@@ -363,6 +407,8 @@ def main():
             finally:
                 write_json(folder/'summary.json',summary)
         summary['status'] = 'complete' if all(row['status']=='ok' for row in summary['cases']) else 'completed_with_failures'
+        if args.eight_views and summary['status']=='complete':
+            batch_comparison(folder, summary['cases'], args.shadow_method)
     except KeyboardInterrupt:
         summary['status'] = 'interrupted'
     except Exception:

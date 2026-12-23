@@ -9,6 +9,11 @@ After pushing the branch, run these commands in the Vast terminal with the old s
     git pull --ff-only origin codex/vast-service
     bash shadow-lab/vast/test-startup.sh --eight-views --premium
 
+The first BiRefNet run downloads its weights if uncached. The terminal timing
+report lists each model separately. Restart a running service after changing its
+model settings. To test the previous standalone configuration explicitly, pass
+`--original-seg-model u2net`.
+
 The command checks the exact eight names in images/ and ignores extra photos.
 Method A uses two FLUX edits per image and extracts the shadow on the CPU.
 The optional --premium flag adds the CPU source/contact shadow using the same
@@ -72,14 +77,14 @@ Wait for it to exit, then run bash shadow-lab/vast/onstart.sh. The script
 backgrounds the launcher. Logs append to /workspace/vehicle-startup.log.
 If model setup fails, correct the error and rerun the same script. To force a
 setup refresh, remove only .cache/vehicle-install while stopped. No ZIP needed.
-Defaults use U2Net for both masks, Flux CPU master weights and CPU shadow extraction. Use `--shadow-method direct` for direct pavement. The API returns `images.final` instead of `images.gps`. The historic .venv-gps folder now hosts segmentation and CPU processing.
+Defaults use BiRefNet General for the original photo and U2Net for the generated scene, Flux CPU master weights and CPU shadow extraction. Use `--shadow-method direct` for direct pavement. The API returns `images.final` instead of `images.gps`. The historic .venv-gps folder now hosts segmentation and CPU processing.
 Override ORIGINAL_MODEL and GENERATED_MODEL through template environment variables.
 
 ## Terminal-only test
 
 From the repository root run `bash shadow-lab/vast/test-startup.sh --limit 1 --premium`.
 With dependencies installed and the service stopped, this runs a standalone CUDA
-batch using U2Net for both masks. A running supervisor uses the resident models.
+batch using BiRefNet General for the original photo and U2Net for the generated scene. A running supervisor uses the resident models.
 No external host or API key is needed. If setup holds the lock, inspect the
 reported processes before retrying. Do not delete the lock file.
 

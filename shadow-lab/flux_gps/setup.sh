@@ -32,7 +32,10 @@ echo "Checking CPU segmentation"
 INFERENCE_DEVICE=cpu .venv-gps/bin/python - <<'PY'
 import os
 from vehicle_pipeline.segmentation import Segmenter
-print('Segmentation ready:', Segmenter(model=os.environ.get('ORIGINAL_MODEL', 'u2net'),threads=2).providers)
+models = (os.environ.get('ORIGINAL_MODEL') or 'birefnet-general',
+          os.environ.get('GENERATED_MODEL') or 'u2net')
+for name in dict.fromkeys(models):
+    print('Segmentation ready:', name, Segmenter(model=name,threads=2).providers, flush=True)
 PY
 fi
 echo "Recording installed packages"

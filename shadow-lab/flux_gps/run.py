@@ -223,7 +223,7 @@ def main():
     parser.add_argument('--eight-views', action='store_true', help='Process exactly the eight named repository photos')
     parser.add_argument('--limit', type=int, default=0, help='Test first N photos; 0 means all')
     parser.add_argument('--seg-device', choices=('cuda','cpu'), default='cuda')
-    parser.add_argument('--original-seg-model', choices=('birefnet-general','u2net','u2netp'), default='u2net')
+    parser.add_argument('--original-seg-model', choices=('birefnet-general','u2net','u2netp'), default='birefnet-general')
     parser.add_argument('--generated-seg-model', choices=('birefnet-general','u2net','u2netp'), default='u2net')
     parser.add_argument('--reuse-run', type=Path, help='Reuse originals and Flux outputs from a previous run for controlled comparisons')
     parser.add_argument('--keep-stages', action='store_true', help='Keep all intermediate images for diagnosis/comparisons')

@@ -24,7 +24,7 @@ with socket.socket() as s:
     s.bind((os.environ['VEHICLE_HOST'],int(os.environ['VEHICLE_PORT'])))
 PY
 export U2NET_HOME="$PWD/.cache/models"
-export ORIGINAL_MODEL="${ORIGINAL_MODEL:-u2net}"
+export ORIGINAL_MODEL="${ORIGINAL_MODEL:-birefnet-general}"
 export GENERATED_MODEL="${GENERATED_MODEL:-u2net}"
 fingerprint=$(sha256sum shadow-lab/flux_gps/{setup.sh,requirements.txt,segmentation-requirements.txt,api-requirements.txt,download_flux.py,common.py} | sha256sum)
 if [[ ! -x .venv-gps/bin/python || ! -x .venv-flux/bin/python || ! -f .cache/flux-klein-4b/ready.json || "$(cat .cache/vehicle-install 2>/dev/null || true)" != "$fingerprint" ]]; then

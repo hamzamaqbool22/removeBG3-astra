@@ -10,7 +10,7 @@ exec 9>.cache/vehicle-service.lock
 runner=(.venv-gps/bin/python -u shadow-lab/flux_gps/run.py)
 if flock -n 9; then
   echo "Standalone GPU batch (no API or resident service)"
-  exec "${runner[@]}" --original-seg-model "${ORIGINAL_MODEL:-u2net}" \
+  exec "${runner[@]}" --original-seg-model "${ORIGINAL_MODEL:-birefnet-general}" \
     --generated-seg-model "${GENERATED_MODEL:-u2net}" "$@"
 elif [[ -S .cache/resident/service.sock && -s .cache/resident/auth.key ]]; then
   echo "Using resident models"

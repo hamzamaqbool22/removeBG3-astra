@@ -143,7 +143,7 @@ def serve(config,directory=DIRECTORY):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()
-    p.add_argument('--original-seg-model',choices=('birefnet-general','u2net','u2netp'),default='u2net')
+    p.add_argument('--original-seg-model',choices=('birefnet-general','u2net','u2netp'),default='birefnet-general')
     p.add_argument('--generated-seg-model',choices=('birefnet-general','u2net','u2netp'),default='u2net')
     p.add_argument('--seg-device',choices=('cuda','cpu'),default='cuda')
     p.add_argument('--cpu-threads',type=int,default=4)

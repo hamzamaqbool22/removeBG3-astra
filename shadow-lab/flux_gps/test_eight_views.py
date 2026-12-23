@@ -17,6 +17,8 @@ class EightViewTest(unittest.TestCase):
     def test_premium_batch(self):
         def mock_workers(path, python):
             manifest = common.read_json(path)
+            self.assertEqual(manifest['original_seg_model'], 'birefnet-general')
+            self.assertEqual(manifest['generated_seg_model'], 'u2net')
             self.assertEqual(manifest['shadow_method'], 'extract')
             self.assertEqual(len(manifest['cases']),8)
             for case in manifest['cases']:

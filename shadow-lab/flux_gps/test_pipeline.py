@@ -84,6 +84,8 @@ class PipelineTests(unittest.TestCase):
                  patch.object(pipeline,'run_workers',side_effect=workers), \
                  patch.object(sys,'argv',argv), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(pipeline.main(),0)
+            self.assertEqual(common.read_json(root/'result/manifest.json')['scene'],common.DEFAULT_SCENE)
+            self.assertIn('continuous empty pavement',common.flux_prompts(common.DEFAULT_SCENE)[1])
             self.assertFalse((root/'result/001-car/gps-input').exists())
             final=root/'result/001-car/08-final.png'
             self.assertTrue(final.exists())

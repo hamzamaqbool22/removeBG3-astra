@@ -6,7 +6,7 @@ import traceback
 import torch
 from PIL import Image
 from diffusers import Flux2KleinPipeline
-from common import CACHE, MODEL_ID, MODEL_REV, read_json, write_json, save_image, restore
+from common import CACHE, MODEL_ID, MODEL_REV, read_json, write_json, save_image, restore, flux_prompts
 
 
 def main(manifest_path, pipe=None):
@@ -40,17 +40,7 @@ def main(manifest_path, pipe=None):
         try:
             coordinates = read_json(item/'coordinates.json')
             reference = Image.open(item/'02-flux-reference.png').convert('RGB')
-            scene_prompt = ('Edit this photograph. Replace only the surroundings with: ' + manifest['scene'] +
-                '. Keep the same vehicle at exactly the same position, size and orientation. '
-                'Keep the original camera viewpoint, perspective and framing. '
-                'The road must meet the existing tyre contact points. Match the environment lighting '
-                'to the light and reflections already on the vehicle. Photorealistic automotive photograph. '
-                'No additional vehicles, people, text or watermarks.')
-            removal_prompt = ('Remove the entire vehicle from this image, including all tyres, mirrors, '
-                'windows, vehicle reflections and its entire cast shadow. Fill the removed area with '
-                'continuous empty pavement and the scene behind it. Preserve the same camera viewpoint, '
-                'perspective, horizon, buildings and lighting. An empty scene with no vehicles, '
-                'no vehicle-shaped shadows and no replacement objects.')
+            scene_prompt, removal_prompt = flux_prompts(manifest['scene'])
             write_json(item/'flux-prompts.json', {'scene': scene_prompt, 'removal': removal_prompt})
             torch.cuda.reset_peak_memory_stats()
             with (item/'flux.log').open('w') as log, redirect_stdout(log), redirect_stderr(log), torch.inference_mode():

@@ -31,6 +31,26 @@ every pixel covered by the original mask. Inspect the cutout for missed details.
 Delete no caches when updating. For a fresh terminal-only installation run
 bash shadow-lab/flux_gps/setup.sh before the first test.
 
+## Choose a background
+
+Describe the surroundings, floor and lighting. One prompt applies to the whole batch.
+Each view gets its own generated scene. Omit the prompt or leave it blank for the
+usual outdoor dealership lot. The older --scene flag is also supported.
+
+    bash shadow-lab/vast/test-startup.sh --limit 1 --premium --prompt "Airy showroom, matte gray concrete floor, tall windows, soft daylight"
+    bash shadow-lab/vast/test-startup.sh --eight-views --premium --prompt "Coastal overlook, level asphalt, ocean in the distance, morning light"
+
+Use a fresh run for new prompts. --reuse-run reuses previously generated scenes.
+The chosen description is saved in manifest.json under scene. The two full FLUX
+instructions are in diagnostics/<photo>/flux-prompts.json for compact runs.
+
+When the local API is running, send the prompt as an optional multipart field
+(up to 4096 characters). Use --form-string to pass the description literally.
+
+    curl -fsS -F image=@images/front.png -F premium=true \
+      --form-string "prompt=Airy showroom, matte gray concrete floor, soft daylight" \
+      http://127.0.0.1:8000/v1/images
+
 ## Optional automatic service startup
 
 Use the custom Bash On-start field in an SSH/Jupyter PyTorch template with GPU

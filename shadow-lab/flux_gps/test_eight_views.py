@@ -19,6 +19,10 @@ class EightViewTest(unittest.TestCase):
             manifest = common.read_json(path)
             self.assertEqual(manifest['original_seg_model'], 'birefnet-general')
             self.assertEqual(manifest['generated_seg_model'], 'u2net')
+            self.assertEqual(manifest['scene'], 'glass showroom with a marble floor')
+            edit, removal = common.flux_prompts(manifest['scene'])
+            self.assertIn(manifest['scene'], edit)
+            self.assertNotIn('pavement', removal)
             self.assertEqual(manifest['shadow_method'], 'extract')
             self.assertEqual(len(manifest['cases']),8)
             for case in manifest['cases']:
@@ -49,7 +53,7 @@ class EightViewTest(unittest.TestCase):
             (root/'.venv-flux/bin/python').touch()
             (root/'ready.json').touch()
             out = root/'batch'
-            args = ['run.py','--eight-views','--premium','--out',str(out)]
+            args = ['run.py','--prompt',' glass showroom with a marble floor ','--eight-views','--premium','--out',str(out)]
             log = io.StringIO()
             with patch.object(run,'ROOT',root), patch.object(run,'CACHE',root), \
                  patch.object(run,'run_workers',side_effect=mock_workers), \

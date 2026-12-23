@@ -14,12 +14,10 @@ import sys
 import time
 import traceback
 from PIL import Image, ImageDraw, ImageOps
-from common import (ROOT, CACHE, read_json, write_json, save_image, reference_image,
+from common import (ROOT, CACHE, DEFAULT_SCENE, read_json, write_json, save_image, reference_image,
                     removal_mask, composite, assert_car_unchanged)
 
 EXTENSIONS = {'.jpg','.jpeg','.png','.webp','.bmp','.tif','.tiff'}
-DEFAULT_SCENE = ('a realistic clean outdoor dealership parking lot, level textured asphalt, '
-                 'subtle parking lines, distant trees and low commercial buildings, daylight')
 
 
 def run_workers(manifest_path, flux_python):
@@ -213,7 +211,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--images', type=Path, default=ROOT/'images')
     parser.add_argument('--out', type=Path, help='New output folder; never overwritten')
-    parser.add_argument('--scene', default=DEFAULT_SCENE)
+    parser.add_argument('--prompt', '--scene', dest='scene', default='', metavar='TEXT',
+                        help='Background description for this batch. Defaults to a daylight dealership lot.')
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--flux-size', type=int, choices=(512,768,1024), default=768)
     parser.add_argument('--flux-offload', action='store_true', help='Lower VRAM, potentially slower')
@@ -230,6 +229,10 @@ def main():
     parser.add_argument('--premium', action='store_true', help='Also render the original source/contact shadow')
     parser.add_argument('--persistent', action='store_true', help='Use the running local model service')
     args = parser.parse_args()
+    args.scene = args.scene.strip()
+    if args.reuse_run and args.scene:
+        parser.error('A new background requires a fresh run. Omit --reuse-run when using --prompt.')
+    args.scene = args.scene or DEFAULT_SCENE
     if args.persistent:
         from resident import request
         service = request({'command':'status'})
@@ -279,6 +282,7 @@ def main():
     if folder.exists():
         parser.error('Output folder exists; choose a new one')
     folder.mkdir(parents=True)
+    print('Background:', args.scene, flush=True)
     started = time.perf_counter()
     manifest = dict(scene=args.scene, seed=args.seed, flux_size=args.flux_size, flux_offload=args.flux_offload,
                     cpu_threads=args.cpu_threads, shadow_method=args.shadow_method, removal_margin=args.removal_margin,

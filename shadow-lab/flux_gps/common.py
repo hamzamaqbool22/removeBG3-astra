@@ -8,6 +8,30 @@ MODEL_ID = 'black-forest-labs/FLUX.2-klein-4B'
 MODEL_REV = 'e7b7dc27f91deacad38e78976d1f2b499d76a294'
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / '.cache/flux-klein-4b'
+DEFAULT_SCENE = ('a realistic clean outdoor dealership parking lot, level textured asphalt, '
+                 'subtle parking lines, distant trees and low commercial buildings, daylight')
+
+
+def flux_prompts(scene):
+    # Preserve the original parking-lot instructions for the default scene.
+    parking = scene == DEFAULT_SCENE
+    surface = 'road' if parking else 'ground surface'
+    fill = ('continuous empty pavement and the scene behind it' if parking else
+            'a seamless continuation of the surrounding ground material, texture and scene')
+    edit = (
+        f'Edit this photograph. Replace only the surroundings with: {scene}. '
+        'Keep the same vehicle at exactly the same position, size and orientation. '
+        'Keep the original camera viewpoint, perspective and framing. '
+        f'The {surface} must meet the existing tyre contact points. Match the environment lighting '
+        'to the light and reflections already on the vehicle. Photorealistic automotive photograph. '
+        'No additional vehicles, people, text or watermarks.')
+    removal = (
+        'Remove the entire vehicle from this image, including all tyres, mirrors, '
+        'windows, vehicle reflections and its entire cast shadow. Fill the removed area with '
+        f'{fill}. Preserve the same camera viewpoint, '
+        'perspective, horizon, buildings and lighting. An empty scene with no vehicles, '
+        'no vehicle-shaped shadows and no replacement objects.')
+    return edit, removal
 
 
 def write_json(path, data):

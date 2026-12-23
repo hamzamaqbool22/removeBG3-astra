@@ -41,12 +41,14 @@ def health():
     return {'ok': True}
 
 
-def execute(data, premium, job):
+def execute(data, premium, job, prompt):
     with tempfile.TemporaryDirectory() as tmp:
         # Keep the original bytes, including EXIF orientation, until the runner reads them.
         (Path(tmp)/'car.png').write_bytes(data)
         command = [sys.executable, str(Path(__file__).with_name('run.py')),
                    '--persistent','--images',tmp,'--out',str(job)]
+        if prompt:
+            command.append('--prompt=' + prompt)
         if premium:
             command.append('--premium')
         with job.with_suffix('.log').open('w') as log:
@@ -54,7 +56,11 @@ def execute(data, premium, job):
 
 
 @app.post('/v1/images', dependencies=[Depends(authorize)])
-def process(image: UploadFile = File(...), premium: bool = Form(False)):
+def process(image: UploadFile = File(...), premium: bool = Form(False),
+            prompt: str = Form('', max_length=4096, description='Optional background description')):
+    prompt = prompt.strip()
+    if '\x00' in prompt:
+        raise HTTPException(422, 'Invalid background prompt')
     if not BUSY.acquire(blocking=False):
         raise HTTPException(429,'GPU busy. Retry after the current request.',headers={'Retry-After':'5'})
     try:
@@ -71,7 +77,7 @@ def process(image: UploadFile = File(...), premium: bool = Form(False)):
         job = OUTPUT/str(uuid4())
         OUTPUT.mkdir(parents=True,exist_ok=True)
         try:
-            execute(data,premium,job)
+            execute(data,premium,job,prompt)
             summary = read_json(job/'summary.json')
             keys = ['flux','final'] + (['own'] if premium else [])
             if summary['status']!='complete' or not all((job/FILES[k]).is_file() for k in keys+['background']):

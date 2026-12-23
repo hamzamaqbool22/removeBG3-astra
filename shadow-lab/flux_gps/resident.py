@@ -103,13 +103,12 @@ def serve(config,directory=DIRECTORY):
         key=secrets.token_bytes(32);(directory/'auth.key').write_bytes(key);(directory/'auth.key').chmod(0o600)
         write_json(directory/'config.json',config)
         started=time.perf_counter()
-        for role,python in [('flux',ROOT/'.venv-flux/bin/python'),('gps',ROOT/'.venv-gps/bin/python')]:
-            print('Loading persistent',role,'worker; log:',directory/(role+'.log'),flush=True)
-            workers[role]=Worker(role,python,directory)
+        print('Loading persistent Flux worker',flush=True)
+        workers['flux']=Worker('flux',ROOT/'.venv-flux/bin/python',directory)
         startup={'seconds':time.perf_counter()-started,'workers':{k:w.startup for k,w in workers.items()},'config':config}
         write_json(directory/'startup.json',startup)
         listener=Listener(str(socket),family='AF_UNIX',authkey=key);socket.chmod(0o600)
-        print('READY. Leave this terminal open. In another terminal run: bash warm-run.sh --limit 1',flush=True)
+        print('READY. Leave this terminal open. In another terminal run: bash shadow-lab/flux_gps/warm-run.sh --limit 1',flush=True)
         while True:
             with listener.accept() as connection:
                 payload=connection.recv();command=payload['command'];tick=time.perf_counter()
@@ -117,7 +116,7 @@ def serve(config,directory=DIRECTORY):
                     if command=='status': data=startup
                     elif command=='prepare':
                         path=Path(payload['manifest']).resolve();manifest=read_json(path);validate(manifest,config)
-                        metrics={'park_gps':workers['gps'].call('park')}
+                        metrics={}
                         if not manifest.get('reuse_run'):
                             metrics['flux']=workers['flux'].call('flux',manifest=str(path))
                         metrics['segmentation']=isolated_segmentation(path,config)
@@ -125,9 +124,6 @@ def serve(config,directory=DIRECTORY):
                         write_json(path.parent/'resident-prepare.json',metrics)
                         write_json(path.parent/'resident-service-startup.json',startup)
                         data=metrics
-                    elif command=='gps':
-                        data=workers['gps'].call('gps',**{k:payload[k] for k in ('input','output','samples','steps','seed')})
-                        write_json(Path(payload['output'])/'resident-timing.json',data)
                     elif command=='stop':
                         connection.send({'ok':True,'data':{}});break
                     else: raise ValueError('Unsupported service command')
@@ -147,8 +143,8 @@ def serve(config,directory=DIRECTORY):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()
-    p.add_argument('--original-seg-model',choices=('birefnet-general','u2net','u2netp'),default='birefnet-general')
-    p.add_argument('--generated-seg-model',choices=('birefnet-general','u2net','u2netp'),default='birefnet-general')
+    p.add_argument('--original-seg-model',choices=('birefnet-general','u2net','u2netp'),default='u2net')
+    p.add_argument('--generated-seg-model',choices=('birefnet-general','u2net','u2netp'),default='u2net')
     p.add_argument('--seg-device',choices=('cuda','cpu'),default='cuda')
     p.add_argument('--cpu-threads',type=int,default=4)
     p.add_argument('--flux-memory',choices=('cpu-master','copy-back'),default='cpu-master')

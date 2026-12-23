@@ -1,8 +1,9 @@
-"""Batch original-preserving Flux scene editing -> GPS zero geometry."""
+"""Batch original-preserving Flux scene editing with CPU shadows."""
 import argparse
 import csv
 import shutil
-from contextlib import redirect_stdout, redirect_stderr
+import numpy as np
+from shadows import render, save_checked
 from datetime import datetime, timezone
 import os
 from pathlib import Path
@@ -78,7 +79,12 @@ def export_timings(folder, summary, manifest):
         if manifest.get('reuse_run'):
             row['flux_scene_seconds'] = row['flux_removal_seconds'] = 0
         row['composition_seconds'] = case.get('composition_seconds','')
-        row['gps_and_save_seconds'] = case.get('gps_seconds','')
+        row['save_seconds'] = case.get('save_seconds','')
+        row['shadow_method'] = manifest['shadow_method']
+        row['shadow_seconds'] = case.get('shadow_seconds','')
+        row['own_compute_seconds'] = case.get('own_shadow',{}).get('compute_seconds','')
+        row['own_seconds'] = case.get('own_shadow',{}).get('seconds','')
+        row['changed_pixels'] = case.get('protected_pixel_change','')
         rows.append(row)
     if rows:
         with (folder/'timings.csv').open('w',newline='') as f:
@@ -92,11 +98,25 @@ def export_timings(folder, summary, manifest):
              'Loading is shared across images. First prediction includes any first-use warm-up.']
     if manifest.get('persistent'):
         lines.append('Persistent request: model disk loading was paid at service startup. Transfers and request IO are included. First request includes warm-up.')
-    lines.append(f"Flux load: {summary.get('flux_startup',{}).get('seconds',0):.2f}s; GPS load: {summary.get('gps_startup_seconds',0):.2f}s")
+    lines.append(f"Flux load: {summary.get('flux_startup',{}).get('seconds',0):.2f}s")
     for startup in summary['segmentation_startups']:
         lines.append(f"Segmentation load {startup['model']} ({','.join(startup['roles'])}): {startup['seconds']:.2f}s")
+    lines.append('Seconds per stage. Shared startup, transfers and other IO count toward wall time.')
+    lines.append(f"Shadow method: {manifest['shadow_method']} | Premium: {manifest.get('premium', False)}")
+    columns = [('scene','flux_scene_seconds'), ('remove','flux_removal_seconds'),
+               ('mask1','original_seconds'), ('mask2','generated_seconds'),
+               ('compose','composition_seconds'), ('shadow','shadow_seconds'),
+               ('save','save_seconds'), ('own+IO','own_seconds')]
+    lines.append(f"{'Image':<20}" + ''.join(f'{label:>9}' for label, _ in columns))
     for row in rows:
-        lines.append(f"{row['image']}: original={row['original_seconds']}s, generated={row['generated_seconds']}s, Flux scene={row['flux_scene_seconds']}s, Flux removal={row['flux_removal_seconds']}s, compose={row['composition_seconds']}s, GPS/save={row['gps_and_save_seconds']}s")
+        cells = [row[key] for _, key in columns]
+        lines.append(f"{row['image']:<20}" + ''.join(
+            f'{value:9.3f}' if isinstance(value,(int,float)) else f"{'-':>9}" for value in cells))
+    if rows and summary['status']=='complete':
+        avg = summary['wall_seconds']/len(rows)
+        calls = 0 if manifest.get('reuse_run') else 2*len(rows)
+        lines.append(f"{len(rows)} photos | {avg:.2f}s/photo batch average | {calls} FLUX calls")
+    print('\n'.join(lines), flush=True)
     (folder/'timings.txt').write_text('\n'.join(lines)+'\n')
 
 
@@ -140,40 +160,33 @@ def prepare_composite(item, margin):
     save_image(mask, item/'05-removal-region.png')
     clean = Image.composite(removed, scene, mask)
     save_image(clean, item/'05-clean-background.png')
-    composed = composite(original, alpha, clean)
-    assert_car_unchanged(original, composed, alpha)
-    save_image(composed, item/'06-original-car-composite.png')
-    target = item/'gps-input'
-    target.mkdir()
-    save_image(composed, target/'composite.png')
-    save_image(alpha, target/'mask.png')
-    save_image(clean, target/'background.png')
-    write_json(target/'input.json', {'original': str(item/'00-original.png'), 'placement': 'original coordinates',
-                                   'enhancement': False, 'geometry_mode': 'zero'})
+    return (np.asarray(original), np.asarray(alpha), np.asarray(scene),
+            np.asarray(generated_alpha), np.asarray(clean))
 
 
 def own_shadow(item):
     """Render the existing source/contact shadow in the original canvas coordinates."""
-    import numpy as np
     sys.path.insert(0, str(ROOT))
     from vehicle_pipeline.original_shadow import shadow_from_photo
     original = Image.open(item/'00-original.png').convert('RGB')
     alpha = Image.open(item/'01-original-mask.png').convert('L')
     bg = np.asarray(Image.open(item/'05-clean-background.png').convert('RGB'))
+    started = time.perf_counter()
     shadow, mode = shadow_from_photo(np.asarray(original), np.asarray(alpha))
+    compute = time.perf_counter()-started
     if shadow.shape != bg.shape[:2] or not np.isfinite(shadow).all():
         raise ValueError('Invalid native shadow map')
     shaded = np.uint8(np.rint(bg * (1 - np.clip(shadow, 0, .97)[..., None])))
     result = composite(original, alpha, Image.fromarray(shaded))
     delta = assert_car_unchanged(original, result, alpha)
-    save_image(result, item/'own.png')
-    return {'mode': mode, 'max_original_opaque_pixel_change': delta}
+    save_checked(item/'own.png', np.array(result), np.asarray(original), np.asarray(alpha)>0)
+    return {'mode': mode, 'compute_seconds': compute, 'max_original_opaque_pixel_change': delta}
 
 
 def comparison(item):
     panels = [('Original photo', '00-original.png'), ('Flux scene (generated car discarded)', '03-scene.png'),
               ('Clean background — check for remnants', '05-clean-background.png'),
-              ('Original car + GPS shadow', '08-final.png')]
+              ('Original car + pavement shadow', '08-final.png')]
     sheet = Image.new('RGB', (1280, 1040), 'white')
     draw = ImageDraw.Draw(sheet)
     for i, (label, name) in enumerate(panels):
@@ -205,12 +218,13 @@ def main():
     parser.add_argument('--flux-size', type=int, choices=(512,768,1024), default=768)
     parser.add_argument('--flux-offload', action='store_true', help='Lower VRAM, potentially slower')
     parser.add_argument('--cpu-threads', type=int, default=4)
-    parser.add_argument('--gps-steps', type=int, default=50)
+    parser.add_argument('--shadow-method', choices=('extract','direct'), default='extract')
     parser.add_argument('--removal-margin', type=float, default=.5, help='Heuristic ground-edit expansion in vehicle-size units')
+    parser.add_argument('--eight-views', action='store_true', help='Process exactly the eight named repository photos')
     parser.add_argument('--limit', type=int, default=0, help='Test first N photos; 0 means all')
     parser.add_argument('--seg-device', choices=('cuda','cpu'), default='cuda')
-    parser.add_argument('--original-seg-model', choices=('birefnet-general','u2net','u2netp'), default='birefnet-general')
-    parser.add_argument('--generated-seg-model', choices=('birefnet-general','u2net','u2netp'), default='birefnet-general')
+    parser.add_argument('--original-seg-model', choices=('birefnet-general','u2net','u2netp'), default='u2net')
+    parser.add_argument('--generated-seg-model', choices=('birefnet-general','u2net','u2netp'), default='u2net')
     parser.add_argument('--reuse-run', type=Path, help='Reuse originals and Flux outputs from a previous run for controlled comparisons')
     parser.add_argument('--keep-stages', action='store_true', help='Keep all intermediate images for diagnosis/comparisons')
     parser.add_argument('--premium', action='store_true', help='Also render the original source/contact shadow')
@@ -218,16 +232,27 @@ def main():
     args = parser.parse_args()
     if args.persistent:
         from resident import request
-        config=request({'command':'status'})['config']
+        service = request({'command':'status'})
+        if 'gps' in service.get('workers', {}):
+            parser.error('Old GPS service still running. Restart the service before testing.')
+        config = service['config']
         for key,value in config.items():
             option='--'+key.replace('_','-')
             if not any(a==option or a.startswith(option+'=') for a in sys.argv[1:]):
                 setattr(args,key,value)
-    if not 1 <= args.gps_steps <= 100 or not 1 <= args.cpu_threads <= 32 or not 0 <= args.removal_margin <= 2 or args.limit < 0:
-        parser.error('Invalid steps, CPU threads, removal margin, or limit')
+    if not 1 <= args.cpu_threads <= 32 or not 0 <= args.removal_margin <= 2 or args.limit < 0:
+        parser.error('Invalid CPU threads, removal margin, or limit')
     if not args.reuse_run and not args.images.is_dir():
         parser.error('Images directory does not exist')
     images = [] if args.reuse_run else sorted((p.resolve() for p in args.images.iterdir() if p.suffix.lower() in EXTENSIONS and p.is_file()), key=lambda p:p.name.casefold())
+    if args.eight_views:
+        if args.limit or args.reuse_run:
+            parser.error('--eight-views requires a fresh batch without --limit or --reuse-run')
+        names = ('back','front','frontLeft','frontRight','left','rearLeft','rearRight','right')
+        images = [(args.images / (name+'.png')).resolve() for name in names]
+        missing = [p.name for p in images if not p.is_file()]
+        if missing:
+            parser.error('Missing input photos: ' + ', '.join(missing))
     reused_cases = []
     if args.reuse_run:
         args.reuse_run = args.reuse_run.resolve()
@@ -238,28 +263,27 @@ def main():
         if args.limit:
             reused_cases = reused_cases[:args.limit]
         images = [args.reuse_run/c['folder']/'00-original.png' for c in reused_cases]
-        # Preserve GPS seed/steps and cleanup settings for a controlled mask comparison.
+        # Preserve Flux seed and cleanup settings for a controlled mask comparison.
         args.scene = previous['scene']
         args.flux_size = previous['flux_size']
         args.seed = previous['seed']
-        args.gps_steps = previous['gps_steps']
         args.removal_margin = previous['removal_margin']
     if args.limit:
         images = images[:args.limit]
     if not images:
         parser.error('No supported photos in the images folder')
     flux_python = ROOT/'.venv-flux/bin/python'
-    if (not args.reuse_run and (not flux_python.exists() or not (CACHE/'ready.json').exists())) or not (ROOT/'.cache/gps-sdxl/ready.json').exists():
-        parser.error('Run bash setup.sh in the deployment folder first')
+    if not args.reuse_run and (not flux_python.exists() or not (CACHE/'ready.json').exists()):
+        parser.error('Run bash shadow-lab/flux_gps/setup.sh from the repository root first')
     folder = (args.out or ROOT/'outputs/flux-gps'/datetime.now().strftime('%Y%m%d-%H%M%S-%f')).resolve()
     if folder.exists():
         parser.error('Output folder exists; choose a new one')
     folder.mkdir(parents=True)
     started = time.perf_counter()
     manifest = dict(scene=args.scene, seed=args.seed, flux_size=args.flux_size, flux_offload=args.flux_offload,
-                    cpu_threads=args.cpu_threads, gps_steps=args.gps_steps, removal_margin=args.removal_margin,
+                    cpu_threads=args.cpu_threads, shadow_method=args.shadow_method, removal_margin=args.removal_margin,
                     premium=args.premium, keep_stages=args.keep_stages, persistent=args.persistent, seg_device=args.seg_device, original_seg_model=args.original_seg_model, generated_seg_model=args.generated_seg_model,
-                    reuse_run=str(args.reuse_run) if args.reuse_run else None, geometry_mode='zero', started_at=datetime.now(timezone.utc).isoformat(), cases=[])
+                    reuse_run=str(args.reuse_run) if args.reuse_run else None, started_at=datetime.now(timezone.utc).isoformat(), cases=[])
     summary = {'persistent':args.persistent, 'status': 'running', 'cases': [], 'notes': 'GPU stages run sequentially; model loading is shared across images. Visual quality is not automatically accepted.'}
     try:
         for index, path in enumerate(images, 1):
@@ -298,59 +322,42 @@ def main():
         else:
             run_workers(folder/'manifest.json', flux_python)
         summary['segmentation_flux_worker_wall_seconds'] = time.perf_counter()-tick
-        ready = []
         for row in summary['cases']:
             if row['status'] == 'failed':
                 continue
             item = folder/row['folder']
+            print('Shadow:', args.shadow_method, row['name'], flush=True)
             try:
                 t = time.perf_counter()
-                prepare_composite(item, args.removal_margin)
+                original, alpha, scene, generated, clean = prepare_composite(item, args.removal_margin)
                 row['composition_seconds'] = time.perf_counter()-t
-                row['status'] = 'prepared'
-                ready.append(row)
+                lock = alpha > 0
+                if not (alpha==255).any() or lock.all() or not (generated>127).any():
+                    raise ValueError('Invalid vehicle masks')
+                t = time.perf_counter()
+                final, area = render(scene, clean, lock, generated, args.shadow_method)
+                row['shadow_seconds'] = time.perf_counter()-t
+                row['shadow_area'] = area
+                if area == 0:
+                    print('WARNING: no shadow extracted for', row['name'], flush=True)
+                t = time.perf_counter()
+                row['protected_pixel_change'] = save_checked(item/'08-final.png',final,original,lock)
+                row['save_seconds'] = time.perf_counter()-t
+                if args.keep_stages:
+                    comparison(item)
+                if args.premium:
+                    t = time.perf_counter()
+                    row['own_shadow'] = own_shadow(item)
+                    row['own_shadow']['seconds'] = time.perf_counter()-t
+                    row['own_image'] = row['folder']+'/own.png'
+                row['background'] = (row['folder']+'/05-clean-background.png' if args.keep_stages
+                                     else 'backgrounds/'+row['folder']+'.png')
+                row.update(status='ok', max_original_opaque_pixel_change=row['protected_pixel_change'])
             except Exception:
                 row.update(status='failed', error=traceback.format_exc())
-            write_json(folder/'summary.json', summary)
-        if ready:
-            # Flux process has exited, so all of its CUDA allocations are gone.
-            sys.path.insert(0, str(ROOT/'shadow-lab/gps'))
-            if args.persistent:
-                from resident_client import RemoteGPSRunner as GPSRunner
-            else:
-                from infer import GPSRunner
-            with (folder/'gps-startup.log').open('w') as log, redirect_stdout(log), redirect_stderr(log):
-                runner = GPSRunner()
-            summary['gps_startup_seconds'] = runner.load_seconds
-            for row in ready:
-                item = folder/row['folder']
-                print('GPS:', row['name'], flush=True)
-                try:
-                    t = time.perf_counter()
-                    with (item/'gps.log').open('w') as log, redirect_stdout(log), redirect_stderr(log):
-                        runner.run(item/'gps-input', item/'07-gps', samples=1, steps=args.gps_steps, seed=args.seed, geometry_mode='zero')
-                    final = Image.open(item/'07-gps'/f'protected-{args.seed}.png').convert('RGB')
-                    delta = assert_car_unchanged(Image.open(item/'00-original.png').convert('RGB'), final,
-                                                Image.open(item/'01-original-mask.png').convert('L'))
-                    save_image(final, item/'08-final.png')
-                    if args.keep_stages:
-                        comparison(item)
-                    gps_elapsed = time.perf_counter()-t
-                    if args.premium:
-                        t = time.perf_counter()
-                        row['own_shadow'] = own_shadow(item)
-                        row['own_shadow']['seconds'] = time.perf_counter()-t
-                        row['own_image'] = row['folder']+'/own.png'
-                    row['background'] = (row['folder']+'/05-clean-background.png' if args.keep_stages
-                                         else 'backgrounds/'+row['folder']+'.png')
-                    row.update(status='ok', gps_seconds=gps_elapsed, max_original_opaque_pixel_change=delta)
-                except Exception:
-                    row.update(status='failed', error=traceback.format_exc())
-                    print(row['error'], file=sys.stderr, flush=True)
-                    if 'CUDA' in row['error'] or 'out of memory' in row['error'].lower():
-                        raise
-                finally:
-                    write_json(folder/'summary.json', summary)
+                print(row['error'],file=sys.stderr,flush=True)
+            finally:
+                write_json(folder/'summary.json',summary)
         summary['status'] = 'complete' if all(row['status']=='ok' for row in summary['cases']) else 'completed_with_failures'
     except KeyboardInterrupt:
         summary['status'] = 'interrupted'

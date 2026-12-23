@@ -18,7 +18,7 @@ app = FastAPI(title='Vehicle photo backend')
 OUTPUT = ROOT/'outputs/api'
 BUSY = threading.Lock()
 MAX_BYTES = 25*1024*1024
-FILES = {'flux':'001-car/flux.png','gps':'001-car/final.png',
+FILES = {'flux':'001-car/flux.png','final':'001-car/final.png',
          'own':'001-car/own.png','background':'backgrounds/001-car.png'}
 
 
@@ -73,7 +73,7 @@ def process(image: UploadFile = File(...), premium: bool = Form(False)):
         try:
             execute(data,premium,job)
             summary = read_json(job/'summary.json')
-            keys = ['flux','gps'] + (['own'] if premium else [])
+            keys = ['flux','final'] + (['own'] if premium else [])
             if summary['status']!='complete' or not all((job/FILES[k]).is_file() for k in keys+['background']):
                 raise ValueError('Incomplete output')
             prefix = '/v1/images/'+job.name+'/'

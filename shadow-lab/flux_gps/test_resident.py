@@ -5,17 +5,9 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 import resident
-from resident_client import RemoteGPSRunner
 from common import write_json
 
 class ResidentTests(unittest.TestCase):
-    def test_adapter_keeps_quality_parameters_and_requires_zero(self):
-        with patch('resident_client.request',return_value={}) as send:
-            RemoteGPSRunner().run(Path('/in'),Path('/out'),steps=50,seed=42)
-            self.assertEqual(send.call_args.args[0],dict(command='gps',input='/in',output='/out',samples=1,steps=50,seed=42))
-            with self.assertRaises(ValueError):RemoteGPSRunner().run('/in','/out',geometry_mode='learned')
-            self.assertEqual(send.call_count,1)
-
     def test_mismatched_configuration_rejected(self):
         config=dict(seg_device='cuda',original_seg_model='birefnet-general',generated_seg_model='u2netp',cpu_threads=4)
         resident.validate(dict(config,flux_offload=False),config)
@@ -36,7 +28,7 @@ class ResidentTests(unittest.TestCase):
             self.assertEqual(events,['started','exited','started','exited'])
             self.assertEqual(result['session_policy'],'isolated_process_exit')
 
-    def test_repeated_requests_reuse_workers_and_park_before_flux(self):
+    def test_repeated_requests_reuse_only_flux(self):
         calls=[];created=[];replies=[]
         class Worker:
             def __init__(self,role,python,directory):
@@ -44,7 +36,6 @@ class ResidentTests(unittest.TestCase):
                 created.append(self)
             def call(self,command,**kwargs):
                 calls.append((self.role,command))
-                if command=='gps':Path(kwargs['output']).mkdir()
                 return {'seconds':.1}
             def close(self):calls.append((self.role,'close'))
         class Connection:
@@ -58,7 +49,6 @@ class ResidentTests(unittest.TestCase):
             config=dict(seg_device='cuda',original_seg_model='birefnet-general',generated_seg_model='birefnet-general',cpu_threads=4)
             path=folder/'manifest.json';write_json(path,dict(config,flux_offload=False))
             jobs=iter([dict(command='status'),dict(command='prepare',manifest=str(path)),
-                       dict(command='gps',input='/in',output=str(folder/'gps'),samples=1,steps=50,seed=42),
                        dict(command='prepare',manifest=str(path)),dict(command='stop')])
             class Listener:
                 def __init__(self,address,**kwargs):Path(address).touch()
@@ -67,10 +57,9 @@ class ResidentTests(unittest.TestCase):
             with patch.object(resident,'Worker',Worker),patch.object(resident,'Listener',Listener), \
                  patch.object(resident,'isolated_segmentation',side_effect=lambda *args: calls.append(('isolated','segment')) or {'seconds':.1}):
                 resident.serve(config,root/'service')
-            self.assertEqual(len(created),2)
+            self.assertEqual(len(created),1)
             self.assertTrue(all(r['ok'] for r in replies))
-            self.assertEqual(calls,[('gps','park'),('flux','flux'),('isolated','segment'),('gps','gps'),
-                                    ('gps','park'),('flux','flux'),('isolated','segment'),('flux','close'),('gps','close')])
+            self.assertEqual(calls,[('flux','flux'),('isolated','segment')]*2+[('flux','close')])
             self.assertFalse((root/'service/service.sock').exists())
 
 if __name__=='__main__':unittest.main()

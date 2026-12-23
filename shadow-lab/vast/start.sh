@@ -2,6 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 umask 077
+trap 'echo "Startup failed at start.sh line $LINENO (exit $?)" >&2' ERR
 mkdir -p .cache images outputs
 exec 9>.cache/vehicle-service.lock
 flock -n 9 || { echo "Vehicle service already running"; exit 0; }
@@ -25,17 +26,19 @@ PY
 export U2NET_HOME="$PWD/.cache/models"
 export ORIGINAL_MODEL="${ORIGINAL_MODEL:-u2net}"
 export GENERATED_MODEL="${GENERATED_MODEL:-u2net}"
-fingerprint=$(sha256sum shadow-lab/{gps/{setup.sh,requirements.txt,download.py,enable_gpu.sh},flux_gps/{setup.sh,requirements.txt,api-requirements.txt,download_flux.py,common.py},deployment/setup.sh} | sha256sum)
-if [[ ! -x .venv-gps/bin/python || ! -x .venv-flux/bin/python || ! -f .cache/gps-sdxl/ready.json || ! -f .cache/flux-klein-4b/ready.json || "$(cat .cache/vehicle-install 2>/dev/null || true)" != "$fingerprint" ]]; then
+fingerprint=$(sha256sum shadow-lab/flux_gps/{setup.sh,requirements.txt,segmentation-requirements.txt,api-requirements.txt,download_flux.py,common.py} | sha256sum)
+if [[ ! -x .venv-gps/bin/python || ! -x .venv-flux/bin/python || ! -f .cache/flux-klein-4b/ready.json || "$(cat .cache/vehicle-install 2>/dev/null || true)" != "$fingerprint" ]]; then
   echo "Preparing environments and weights"
-  env -u VEHICLE_API_KEY bash shadow-lab/flux_gps/setup.sh
+  env -u VEHICLE_API_KEY VAST_CUDA_PREFLIGHT=1 bash shadow-lab/flux_gps/setup.sh
   echo "$fingerprint" > .cache/vehicle-install
 fi
 # Verify the actual configured CUDA segmentation sessions before advertising readiness.
-env -u VEHICLE_API_KEY INFERENCE_DEVICE=cuda .venv-gps/bin/python - <<'PY'
+echo "Checking CUDA segmentation ($ORIGINAL_MODEL, $GENERATED_MODEL), timeout 5 minutes"
+env -u VEHICLE_API_KEY INFERENCE_DEVICE=cuda timeout -k 10s 300s .venv-gps/bin/python -u - <<'PY'
 import os,torch
 from vehicle_pipeline.segmentation import Segmenter
 for name in dict.fromkeys([os.environ['ORIGINAL_MODEL'],os.environ['GENERATED_MODEL']]):
     print(name,Segmenter(model=name,threads=4).providers, flush=True)
 PY
+echo "Starting resident models and local API supervisor"
 exec .venv-gps/bin/python -u shadow-lab/vast/supervise.py

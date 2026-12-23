@@ -11,7 +11,12 @@ import backend
 
 async def call(path,body=b'',headers=()):
     events=[]
+    consumed = False
     async def receive():
+        nonlocal consumed
+        if consumed:
+            await asyncio.Event().wait()
+        consumed = True
         return {'type':'http.request','body':body,'more_body':False}
     async def send(event):
         events.append(event)
@@ -22,7 +27,7 @@ async def call(path,body=b'',headers=()):
 class BackendTests(unittest.TestCase):
     def test_protected_routes(self):
         with patch.dict(backend.os.environ,{'VEHICLE_API_KEY':'test-secret'}):
-            url='/v1/images/00000000-0000-0000-0000-000000000000/gps'
+            url='/v1/images/00000000-0000-0000-0000-000000000000/final'
             self.assertEqual(asyncio.run(call(url))[0],401)
             self.assertEqual(asyncio.run(call(url,headers=[(b'authorization',b'Bearer test-secret')]))[0],404)
             self.assertEqual(asyncio.run(call('/'))[0],200)
@@ -47,7 +52,7 @@ class BackendTests(unittest.TestCase):
                 status,data=asyncio.run(call('/v1/images',body+b'--example--\r\n'))
                 self.assertEqual(status,200,data)
                 result=json.loads(data)
-                self.assertEqual(set(result['images']),{'flux','gps','own'} if premium else {'flux','gps'})
+                self.assertEqual(set(result['images']),{'flux','final','own'} if premium else {'flux','final'})
                 for url in [result['background'],*result['images'].values()]:
                     self.assertEqual(asyncio.run(call(url)),(200,buf.getvalue()))
                 if not premium:

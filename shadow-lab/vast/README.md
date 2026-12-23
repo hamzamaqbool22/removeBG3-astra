@@ -1,5 +1,33 @@
 # Vehicle Studio on Vast
 
+## Test the eight tracked images on an existing installation
+
+After pushing the branch, run these commands in the Vast terminal with the old service stopped.
+
+    cd /workspace/removeBG3-astra
+    git switch codex/vast-service
+    git pull --ff-only origin codex/vast-service
+    bash shadow-lab/vast/test-startup.sh --eight-views --premium
+
+The command checks the exact eight names in images/ and ignores extra photos.
+Method A uses two FLUX edits per image and extracts the shadow on the CPU.
+The optional --premium flag adds the CPU source/contact shadow using the same
+background. Method B remains available with --shadow-method direct.
+
+The terminal prints the stage timings in seconds and total wall time. Each run
+creates a new outputs/flux-gps/<timestamp>/ with timings.txt and timings.csv.
+Batch average includes shared costs and is different from single-photo latency.
+The CSV records shadow_seconds for Method A or B, own_compute_seconds for the
+custom method, and own_seconds including its file operations.
+
+Each successful photo has flux.png (AI reference), final.png (Method A by default)
+and, with --premium, own.png. Only the two protected outputs restore and verify
+every pixel covered by the original mask. Inspect the cutout for missed details.
+Delete no caches when updating. For a fresh terminal-only installation run
+bash shadow-lab/flux_gps/setup.sh before the first test.
+
+## Optional automatic service startup
+
 Use the custom Bash On-start field in an SSH/Jupyter PyTorch template with GPU
 access, Git, Python 3.11 or 3.12 with venv, 64 GB RAM and 120 GB disk.
 Keep any template-provided initialization needed for SSH/Jupyter. Replace the
@@ -29,7 +57,7 @@ Wait for VEHICLE API READY. Stop following the log with Ctrl+C.
     curl -fsS -F image=@images/back.png -F premium=true http://127.0.0.1:8000/v1/images
 
 Upload a real photo first. Add the bearer header if configured. The JSON contains
-relative image URLs. Jobs live under outputs/api. Check flux, gps, own and the
+relative image URLs. Jobs live under outputs/api. Check flux, final, own and the
 clean background visually. Health confirms service startup, not a GPU quality test.
 Only one API job runs at a time. A second request gets HTTP 429. For CLI testing
 when idle, use bash shadow-lab/vast/test-startup.sh --limit 1 --premium.
@@ -44,5 +72,16 @@ Wait for it to exit, then run bash shadow-lab/vast/onstart.sh. The script
 backgrounds the launcher. Logs append to /workspace/vehicle-startup.log.
 If model setup fails, correct the error and rerun the same script. To force a
 setup refresh, remove only .cache/vehicle-install while stopped. No ZIP needed.
-Defaults use U2Net for both masks, Flux CPU master weights and zero-geometry GPS.
+Defaults use U2Net for both masks, Flux CPU master weights and CPU shadow extraction. Use `--shadow-method direct` for direct pavement. The API returns `images.final` instead of `images.gps`. The historic .venv-gps folder now hosts segmentation and CPU processing.
 Override ORIGINAL_MODEL and GENERATED_MODEL through template environment variables.
+
+## Terminal-only test
+
+From the repository root run `bash shadow-lab/vast/test-startup.sh --limit 1 --premium`.
+With dependencies installed and the service stopped, this runs a standalone CUDA
+batch using U2Net for both masks. A running supervisor uses the resident models.
+No external host or API key is needed. If setup holds the lock, inspect the
+reported processes before retrying. Do not delete the lock file.
+
+Vast checks segmentation on CUDA during startup. Run the pipeline unit tests
+separately with `.venv-gps/bin/python -m unittest discover -v -s shadow-lab/flux_gps -p 'test_*.py'`.

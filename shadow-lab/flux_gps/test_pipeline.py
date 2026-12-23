@@ -67,10 +67,6 @@ class PipelineTests(unittest.TestCase):
             cache = root/'.cache/flux-klein-4b'
             cache.mkdir(parents=True)
             (cache/'ready.json').touch()
-            gps = root/'.cache/gps-sdxl'
-            gps.mkdir()
-            (gps/'ready.json').touch()
-            seen = []
             def workers(path, python):
                 for case in common.read_json(path)['cases']:
                     item = path.parent/case['folder']
@@ -83,20 +79,12 @@ class PipelineTests(unittest.TestCase):
                     common.write_json(item/'flux-prompts.json',{})
                     for name in ('original-segmentation','scene-segmentation','flux-report'):
                         common.write_json(item/(name+'.json'),{'status':'ok'})
-            class Runner:
-                load_seconds=0.0
-                def run(self, src, out, **kwargs):
-                    seen.append(kwargs)
-                    out.mkdir()
-                    image=Image.open(src/'composite.png')
-                    image.save(out/f"protected-{kwargs['seed']}.png")
             argv=['run.py','--images',str(root/'images'),'--out',str(root/'result'),'--keep-stages']
             with patch.object(pipeline,'ROOT',root), patch.object(pipeline,'CACHE',cache), \
                  patch.object(pipeline,'run_workers',side_effect=workers), \
-                 patch.dict(sys.modules,{'infer':SimpleNamespace(GPSRunner=Runner)}), \
                  patch.object(sys,'argv',argv), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(pipeline.main(),0)
-            self.assertEqual(seen[0]['geometry_mode'],'zero')
+            self.assertFalse((root/'result/001-car/gps-input').exists())
             final=root/'result/001-car/08-final.png'
             self.assertTrue(final.exists())
             self.assertEqual(Image.open(final).getpixel((75,60)),(30,80,120))
@@ -108,13 +96,12 @@ class PipelineTests(unittest.TestCase):
             (root/'images').rename(root/'archived-images')
             (root/'.venv-flux/bin/python').unlink()
             reuse_argv=['run.py','--reuse-run',str(root/'result'),'--out',str(root/'reused'),
-                        '--generated-seg-model','u2netp','--seed','999','--keep-stages']
+                        '--generated-seg-model','u2netp','--shadow-method','direct','--seed','999','--keep-stages']
             with patch.object(pipeline,'ROOT',root), patch.object(pipeline,'CACHE',cache), \
                  patch.object(pipeline,'run_workers',side_effect=workers), \
-                 patch.dict(sys.modules,{'infer':SimpleNamespace(GPSRunner=Runner)}), \
                  patch.object(sys,'argv',reuse_argv), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(pipeline.main(),0)
-            self.assertEqual(seen[-1]['seed'],42)
+            self.assertEqual(common.read_json(root/'reused/manifest.json')['seed'],42)
             reused=common.read_json(root/'reused/manifest.json')
             self.assertEqual(reused['generated_seg_model'],'u2netp')
             self.assertEqual(reused['seg_device'],'cuda')

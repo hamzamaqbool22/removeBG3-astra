@@ -1,0 +1,16 @@
+{
+  "status": "ok",
+  "model": "u2net",
+  "device": "cuda",
+  "providers": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "prediction_seconds": 0.03219097573310137,
+  "refinement_seconds": 0.003211795352399349,
+  "inference_details": {
+    "inference_passes": 1,
+    "adaptive_crop": null
+  },
+  "seconds": 0.06952450051903725
+}

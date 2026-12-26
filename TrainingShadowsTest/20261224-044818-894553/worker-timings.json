@@ -1,0 +1,17 @@
+[
+  {
+    "stage": "flux_worker",
+    "wall_seconds": 213.1753696417436,
+    "exit_code": 0
+  },
+  {
+    "stage": "segment_worker-original",
+    "wall_seconds": 66.67076468467712,
+    "exit_code": 0
+  },
+  {
+    "stage": "segment_worker-generated",
+    "wall_seconds": 13.287163858301938,
+    "exit_code": 0
+  }
+]

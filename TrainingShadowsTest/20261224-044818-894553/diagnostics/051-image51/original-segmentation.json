@@ -1,0 +1,16 @@
+{
+  "status": "ok",
+  "model": "birefnet-general",
+  "device": "cuda",
+  "providers": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "prediction_seconds": 0.2543385848402977,
+  "refinement_seconds": 0.0027725305408239365,
+  "inference_details": {
+    "inference_passes": 1,
+    "adaptive_crop": null
+  },
+  "seconds": 0.43608077615499496
+}

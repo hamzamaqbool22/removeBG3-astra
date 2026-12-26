@@ -1,0 +1,9 @@
+{
+  "status": "ok",
+  "steps_per_edit": 4,
+  "seed": 96,
+  "scene_seconds": 1.254143393598497,
+  "removal_seconds": 1.2078005811199546,
+  "seconds": 3.043656975030899,
+  "peak_allocated_gib": 15.949507236480713
+}

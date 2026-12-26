@@ -1,0 +1,2232 @@
+{
+  "persistent": false,
+  "status": "complete",
+  "cases": [
+    {
+      "name": "back.png",
+      "folder": "001-back",
+      "status": "ok",
+      "composition_seconds": 0.28832509741187096,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.9382972456514835,
+          "save_seconds": 0.14424692280590534,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.148951455950737,
+          "save_seconds": 0.14372458588331938,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.24388710875064135,
+          "save_seconds": 0.14492084551602602,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.43289235420525074,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "001-back/final.png",
+      "shadow_area": 68308,
+      "premium_image": "001-back/premium.png",
+      "ai_shadows_image": "001-back/ai-shadow.png",
+      "shadow_seconds": 0.9382972456514835,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/001-back.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "001-back/flux.png"
+    },
+    {
+      "name": "front.png",
+      "folder": "002-front",
+      "status": "ok",
+      "composition_seconds": 0.24110290594398975,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.7097271410748363,
+          "save_seconds": 0.14430312253534794,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.14851565938442945,
+          "save_seconds": 0.1445457497611642,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.23838863335549831,
+          "save_seconds": 0.1443419624119997,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.43319083470851183,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "002-front/final.png",
+      "shadow_area": 60689,
+      "premium_image": "002-front/premium.png",
+      "ai_shadows_image": "002-front/ai-shadow.png",
+      "shadow_seconds": 0.7097271410748363,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/002-front.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "002-front/flux.png"
+    },
+    {
+      "name": "frontLeft.png",
+      "folder": "003-frontLeft",
+      "status": "ok",
+      "composition_seconds": 0.32562851160764694,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.624546985141933,
+          "save_seconds": 0.14631902612745762,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.15777940955013037,
+          "save_seconds": 0.14653574209660292,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.20638573449105024,
+          "save_seconds": 0.147632397711277,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.44048716593533754,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "003-frontLeft/final.png",
+      "shadow_area": 77316,
+      "premium_image": "003-frontLeft/premium.png",
+      "ai_shadows_image": "003-frontLeft/ai-shadow.png",
+      "shadow_seconds": 0.624546985141933,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/003-frontLeft.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "003-frontLeft/flux.png"
+    },
+    {
+      "name": "frontRight.png",
+      "folder": "004-frontRight",
+      "status": "ok",
+      "composition_seconds": 0.27554664108902216,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.8413045834749937,
+          "save_seconds": 0.1374885244295001,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.15909887943416834,
+          "save_seconds": 0.1381445061415434,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.22723171953111887,
+          "save_seconds": 0.13795330841094255,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.41358633898198605,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "004-frontRight/final.png",
+      "shadow_area": 29756,
+      "premium_image": "004-frontRight/premium.png",
+      "ai_shadows_image": "004-frontRight/ai-shadow.png",
+      "shadow_seconds": 0.8413045834749937,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/004-frontRight.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "004-frontRight/flux.png"
+    },
+    {
+      "name": "image1.jpg",
+      "folder": "005-image1",
+      "status": "ok",
+      "composition_seconds": 0.35688997711986303,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.4675677726045251,
+          "save_seconds": 0.17080761771649122,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.1893079113215208,
+          "save_seconds": 0.17013321444392204,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.1909337742254138,
+          "save_seconds": 0.1720292754471302,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.5129701076075435,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "005-image1/final.png",
+      "shadow_area": 65393,
+      "premium_image": "005-image1/premium.png",
+      "ai_shadows_image": "005-image1/ai-shadow.png",
+      "shadow_seconds": 0.4675677726045251,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/005-image1.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "005-image1/flux.png"
+    },
+    {
+      "name": "image10.webp",
+      "folder": "006-image10",
+      "status": "ok",
+      "composition_seconds": 0.23962264880537987,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.5320952869951725,
+          "save_seconds": 0.11949443351477385,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.13142159022390842,
+          "save_seconds": 0.11976137105375528,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.19245813973248005,
+          "save_seconds": 0.11956829484552145,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.3588240994140506,
+      "own_mode": "synthetic-fallback",
+      "final_image": "006-image10/final.png",
+      "shadow_area": 142278,
+      "premium_image": "006-image10/premium.png",
+      "ai_shadows_image": "006-image10/ai-shadow.png",
+      "shadow_seconds": 0.5320952869951725,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/006-image10.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "006-image10/flux.png"
+    },
+    {
+      "name": "image11.jpg",
+      "folder": "007-image11",
+      "status": "ok",
+      "composition_seconds": 0.10770452953875065,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.24632862396538258,
+          "save_seconds": 0.055844059213995934,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.052832440473139286,
+          "save_seconds": 0.05592609103769064,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.16351271513849497,
+          "save_seconds": 0.05758202448487282,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.1693521747365594,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "007-image11/final.png",
+      "shadow_area": 31190,
+      "premium_image": "007-image11/premium.png",
+      "ai_shadows_image": "007-image11/ai-shadow.png",
+      "shadow_seconds": 0.24632862396538258,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/007-image11.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "007-image11/flux.png"
+    },
+    {
+      "name": "image12.webp",
+      "folder": "008-image12",
+      "status": "ok",
+      "composition_seconds": 0.26785559114068747,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.7568558603525162,
+          "save_seconds": 0.13322808779776096,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.16422830615192652,
+          "save_seconds": 0.13264882750809193,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.17601259984076023,
+          "save_seconds": 0.1338614970445633,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.3997384123504162,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "008-image12/final.png",
+      "shadow_area": 31435,
+      "premium_image": "008-image12/premium.png",
+      "ai_shadows_image": "008-image12/ai-shadow.png",
+      "shadow_seconds": 0.7568558603525162,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/008-image12.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "008-image12/flux.png"
+    },
+    {
+      "name": "image13.jpg",
+      "folder": "009-image13",
+      "status": "ok",
+      "composition_seconds": 0.32368581276386976,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.782921134494245,
+          "save_seconds": 0.15231122449040413,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.19559948332607746,
+          "save_seconds": 0.15216825995594263,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.18852385319769382,
+          "save_seconds": 0.15346176270395517,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.45794124715030193,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "009-image13/final.png",
+      "shadow_area": 33238,
+      "premium_image": "009-image13/premium.png",
+      "ai_shadows_image": "009-image13/ai-shadow.png",
+      "shadow_seconds": 0.782921134494245,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/009-image13.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "009-image13/flux.png"
+    },
+    {
+      "name": "image14.webp",
+      "folder": "010-image14",
+      "status": "ok",
+      "composition_seconds": 0.23403822164982557,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.6310685910284519,
+          "save_seconds": 0.11248230747878551,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.14313400257378817,
+          "save_seconds": 0.11202942207455635,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.2275441763922572,
+          "save_seconds": 0.11241185385733843,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.3369235834106803,
+      "own_mode": "synthetic-fallback",
+      "final_image": "010-image14/final.png",
+      "shadow_area": 38930,
+      "premium_image": "010-image14/premium.png",
+      "ai_shadows_image": "010-image14/ai-shadow.png",
+      "shadow_seconds": 0.6310685910284519,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/010-image14.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "010-image14/flux.png"
+    },
+    {
+      "name": "image15.jpg",
+      "folder": "011-image15",
+      "status": "ok",
+      "composition_seconds": 5.062357002869248,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 6.449207860045135,
+          "save_seconds": 1.9004404554143548,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 4.508111150935292,
+          "save_seconds": 1.8985323645174503,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.5351318717002869,
+          "save_seconds": 1.8995703803375363,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 5.6985432002693415,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "011-image15/final.png",
+      "shadow_area": 604325,
+      "premium_image": "011-image15/premium.png",
+      "ai_shadows_image": "011-image15/ai-shadow.png",
+      "shadow_seconds": 6.449207860045135,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/011-image15.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "011-image15/flux.png"
+    },
+    {
+      "name": "image16.webp",
+      "folder": "012-image16",
+      "status": "ok",
+      "composition_seconds": 0.27217446453869343,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.7360475873574615,
+          "save_seconds": 0.11580980662256479,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.1431641075760126,
+          "save_seconds": 0.11616518720984459,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.1804559314623475,
+          "save_seconds": 0.11612085439264774,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.3480958482250571,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "012-image16/final.png",
+      "shadow_area": 165972,
+      "premium_image": "012-image16/premium.png",
+      "ai_shadows_image": "012-image16/ai-shadow.png",
+      "shadow_seconds": 0.7360475873574615,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/012-image16.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "012-image16/flux.png"
+    },
+    {
+      "name": "image17.jpg",
+      "folder": "013-image17",
+      "status": "ok",
+      "composition_seconds": 0.10949522163718939,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.22375512775033712,
+          "save_seconds": 0.05888568889349699,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.05281627457588911,
+          "save_seconds": 0.05892130080610514,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.14724601805210114,
+          "save_seconds": 0.0588463069871068,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.17665329668670893,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "013-image17/final.png",
+      "shadow_area": 27002,
+      "premium_image": "013-image17/premium.png",
+      "ai_shadows_image": "013-image17/ai-shadow.png",
+      "shadow_seconds": 0.22375512775033712,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/013-image17.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "013-image17/flux.png"
+    },
+    {
+      "name": "image18.webp",
+      "folder": "014-image18",
+      "status": "ok",
+      "composition_seconds": 0.24911441188305616,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.6263306345790625,
+          "save_seconds": 0.13282666262239218,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.14468316361308098,
+          "save_seconds": 0.13251912128180265,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.21104915253818035,
+          "save_seconds": 0.1335657062008977,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.3989114901050925,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "014-image18/final.png",
+      "shadow_area": 54121,
+      "premium_image": "014-image18/premium.png",
+      "ai_shadows_image": "014-image18/ai-shadow.png",
+      "shadow_seconds": 0.6263306345790625,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/014-image18.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "014-image18/flux.png"
+    },
+    {
+      "name": "image19.jpg",
+      "folder": "015-image19",
+      "status": "ok",
+      "composition_seconds": 0.3267536712810397,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.7945652529597282,
+          "save_seconds": 0.1532853776589036,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.19491263758391142,
+          "save_seconds": 0.15341430250555277,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.19722241442650557,
+          "save_seconds": 0.15428123902529478,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.46098091918975115,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "015-image19/final.png",
+      "shadow_area": 39128,
+      "premium_image": "015-image19/premium.png",
+      "ai_shadows_image": "015-image19/ai-shadow.png",
+      "shadow_seconds": 0.7945652529597282,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/015-image19.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "015-image19/flux.png"
+    },
+    {
+      "name": "image2.webp",
+      "folder": "016-image2",
+      "status": "ok",
+      "composition_seconds": 0.24120913911610842,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.6622032448649406,
+          "save_seconds": 0.11729826685041189,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.14050564542412758,
+          "save_seconds": 0.11719126347452402,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.2431335374712944,
+          "save_seconds": 0.11729349568486214,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.35178302600979805,
+      "own_mode": "synthetic-fallback",
+      "final_image": "016-image2/final.png",
+      "shadow_area": 44745,
+      "premium_image": "016-image2/premium.png",
+      "ai_shadows_image": "016-image2/ai-shadow.png",
+      "shadow_seconds": 0.6622032448649406,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/016-image2.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "016-image2/flux.png"
+    },
+    {
+      "name": "image20.webp",
+      "folder": "017-image20",
+      "status": "ok",
+      "composition_seconds": 0.23445549793541431,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.3553623389452696,
+          "save_seconds": 0.11285839229822159,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.12759502604603767,
+          "save_seconds": 0.11282258946448565,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.2289199074730277,
+          "save_seconds": 0.11344337090849876,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.339124352671206,
+      "own_mode": "synthetic-fallback",
+      "final_image": "017-image20/final.png",
+      "shadow_area": 64344,
+      "premium_image": "017-image20/premium.png",
+      "ai_shadows_image": "017-image20/ai-shadow.png",
+      "shadow_seconds": 0.3553623389452696,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/017-image20.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "017-image20/flux.png"
+    },
+    {
+      "name": "image21.jpg",
+      "folder": "018-image21",
+      "status": "ok",
+      "composition_seconds": 5.219664049334824,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 7.102655661292374,
+          "save_seconds": 2.0408180793747306,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 5.638450193218887,
+          "save_seconds": 2.04269003495574,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.5845137489959598,
+          "save_seconds": 2.0492911031469703,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 6.132799217477441,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "018-image21/final.png",
+      "shadow_area": 824822,
+      "premium_image": "018-image21/premium.png",
+      "ai_shadows_image": "018-image21/ai-shadow.png",
+      "shadow_seconds": 7.102655661292374,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/018-image21.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "018-image21/flux.png"
+    },
+    {
+      "name": "image22.webp",
+      "folder": "019-image22",
+      "status": "ok",
+      "composition_seconds": 0.2755917003378272,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.7903506131842732,
+          "save_seconds": 0.12123018130660057,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.14531769882887602,
+          "save_seconds": 0.12153087928891182,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.18524778354912996,
+          "save_seconds": 0.12284326180815697,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.36560432240366936,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "019-image22/final.png",
+      "shadow_area": 108968,
+      "premium_image": "019-image22/premium.png",
+      "ai_shadows_image": "019-image22/ai-shadow.png",
+      "shadow_seconds": 0.7903506131842732,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/019-image22.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "019-image22/flux.png"
+    },
+    {
+      "name": "image23.jpg",
+      "folder": "020-image23",
+      "status": "ok",
+      "composition_seconds": 0.113388498313725,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.2796075129881501,
+          "save_seconds": 0.059526270255446434,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.05292615853250027,
+          "save_seconds": 0.05940128676593304,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.1411788258701563,
+          "save_seconds": 0.06320541724562645,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.18213297426700592,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "020-image23/final.png",
+      "shadow_area": 32305,
+      "premium_image": "020-image23/premium.png",
+      "ai_shadows_image": "020-image23/ai-shadow.png",
+      "shadow_seconds": 0.2796075129881501,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/020-image23.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "020-image23/flux.png"
+    },
+    {
+      "name": "image24.webp",
+      "folder": "021-image24",
+      "status": "ok",
+      "composition_seconds": 0.2741111861541867,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.6306037195026875,
+          "save_seconds": 0.1396389054134488,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.14022330287843943,
+          "save_seconds": 0.13981672935187817,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.17903066985309124,
+          "save_seconds": 0.14044831972569227,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.41990395449101925,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "021-image24/final.png",
+      "shadow_area": 72464,
+      "premium_image": "021-image24/premium.png",
+      "ai_shadows_image": "021-image24/ai-shadow.png",
+      "shadow_seconds": 0.6306037195026875,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/021-image24.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "021-image24/flux.png"
+    },
+    {
+      "name": "image25.jpg",
+      "folder": "022-image25",
+      "status": "ok",
+      "composition_seconds": 0.3395142890512943,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.628252693451941,
+          "save_seconds": 0.16751287132501602,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.18885207176208496,
+          "save_seconds": 0.1674045268446207,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.20572710782289505,
+          "save_seconds": 0.16688186954706907,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.5017992677167058,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "022-image25/final.png",
+      "shadow_area": 137515,
+      "premium_image": "022-image25/premium.png",
+      "ai_shadows_image": "022-image25/ai-shadow.png",
+      "shadow_seconds": 0.628252693451941,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/022-image25.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "022-image25/flux.png"
+    },
+    {
+      "name": "image26.webp",
+      "folder": "023-image26",
+      "status": "ok",
+      "composition_seconds": 0.2579299118369818,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.5742145609110594,
+          "save_seconds": 0.12707102857530117,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.1346275396645069,
+          "save_seconds": 0.12666237633675337,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.19774809014052153,
+          "save_seconds": 0.1273329881951213,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.3810663931071758,
+      "own_mode": "synthetic-fallback",
+      "final_image": "023-image26/final.png",
+      "shadow_area": 89955,
+      "premium_image": "023-image26/premium.png",
+      "ai_shadows_image": "023-image26/ai-shadow.png",
+      "shadow_seconds": 0.5742145609110594,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/023-image26.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "023-image26/flux.png"
+    },
+    {
+      "name": "image27.jpg",
+      "folder": "024-image27",
+      "status": "ok",
+      "composition_seconds": 5.32876196410507,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 11.075204081833363,
+          "save_seconds": 1.9467425467446446,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 4.516379615291953,
+          "save_seconds": 1.950457009486854,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.5419200183823705,
+          "save_seconds": 1.9494104329496622,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 5.846609989181161,
+      "own_mode": "synthetic-fallback",
+      "final_image": "024-image27/final.png",
+      "shadow_area": 617047,
+      "premium_image": "024-image27/premium.png",
+      "ai_shadows_image": "024-image27/ai-shadow.png",
+      "shadow_seconds": 11.075204081833363,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/024-image27.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "024-image27/flux.png"
+    },
+    {
+      "name": "image28.webp",
+      "folder": "025-image28",
+      "status": "ok",
+      "composition_seconds": 0.27144341822713614,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.46121995709836483,
+          "save_seconds": 0.11399204190820456,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.12612257432192564,
+          "save_seconds": 0.11440639477223158,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.18253738712519407,
+          "save_seconds": 0.11817934550344944,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.3465777821838856,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "025-image28/final.png",
+      "shadow_area": 76559,
+      "premium_image": "025-image28/premium.png",
+      "ai_shadows_image": "025-image28/ai-shadow.png",
+      "shadow_seconds": 0.46121995709836483,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/025-image28.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "025-image28/flux.png"
+    },
+    {
+      "name": "image29.jpg",
+      "folder": "026-image29",
+      "status": "ok",
+      "composition_seconds": 0.10813345666974783,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.24472947232425213,
+          "save_seconds": 0.05787243787199259,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.05287031922489405,
+          "save_seconds": 0.05779638513922691,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.1466844640672207,
+          "save_seconds": 0.05791641864925623,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.17358524166047573,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "026-image29/final.png",
+      "shadow_area": 57435,
+      "premium_image": "026-image29/premium.png",
+      "ai_shadows_image": "026-image29/ai-shadow.png",
+      "shadow_seconds": 0.24472947232425213,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/026-image29.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "026-image29/flux.png"
+    },
+    {
+      "name": "image3.jpg",
+      "folder": "027-image3",
+      "status": "ok",
+      "composition_seconds": 5.06242788489908,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 6.383575311861932,
+          "save_seconds": 1.8849149718880653,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 4.487351783551276,
+          "save_seconds": 1.8769932594150305,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.5329510001465678,
+          "save_seconds": 1.8842866886407137,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 5.6461949199438095,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "027-image3/final.png",
+      "shadow_area": 751960,
+      "premium_image": "027-image3/premium.png",
+      "ai_shadows_image": "027-image3/ai-shadow.png",
+      "shadow_seconds": 6.383575311861932,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/027-image3.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "027-image3/flux.png"
+    },
+    {
+      "name": "image30.webp",
+      "folder": "028-image30",
+      "status": "ok",
+      "composition_seconds": 0.295824927277863,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.6703805197030306,
+          "save_seconds": 0.13339699525386095,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.14962405618280172,
+          "save_seconds": 0.13269706536084414,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.21183748729526997,
+          "save_seconds": 0.13454814068973064,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.40064220130443573,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "028-image30/final.png",
+      "shadow_area": 73465,
+      "premium_image": "028-image30/premium.png",
+      "ai_shadows_image": "028-image30/ai-shadow.png",
+      "shadow_seconds": 0.6703805197030306,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/028-image30.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "028-image30/flux.png"
+    },
+    {
+      "name": "image31.jpg",
+      "folder": "029-image31",
+      "status": "ok",
+      "composition_seconds": 0.32947246823459864,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.7674069637432694,
+          "save_seconds": 0.1560538550838828,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.18728821445256472,
+          "save_seconds": 0.15607810579240322,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.18943025078624487,
+          "save_seconds": 0.15709610749036074,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.46922806836664677,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "029-image31/final.png",
+      "shadow_area": 26960,
+      "premium_image": "029-image31/premium.png",
+      "ai_shadows_image": "029-image31/ai-shadow.png",
+      "shadow_seconds": 0.7674069637432694,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/029-image31.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "029-image31/flux.png"
+    },
+    {
+      "name": "image32.webp",
+      "folder": "030-image32",
+      "status": "ok",
+      "composition_seconds": 0.24267676938325167,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.6010284973308444,
+          "save_seconds": 0.12201736494898796,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.13510238472372293,
+          "save_seconds": 0.12149207945913076,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.18402171973139048,
+          "save_seconds": 0.12332406546920538,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.3668335098773241,
+      "own_mode": "synthetic-fallback",
+      "final_image": "030-image32/final.png",
+      "shadow_area": 100946,
+      "premium_image": "030-image32/premium.png",
+      "ai_shadows_image": "030-image32/ai-shadow.png",
+      "shadow_seconds": 0.6010284973308444,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/030-image32.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "030-image32/flux.png"
+    },
+    {
+      "name": "image33.jpg",
+      "folder": "031-image33",
+      "status": "ok",
+      "composition_seconds": 5.075253318995237,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 7.811574889346957,
+          "save_seconds": 1.869125034660101,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 3.736315402202308,
+          "save_seconds": 1.8644707137718797,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.5005003232508898,
+          "save_seconds": 1.877384508959949,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 5.61098025739193,
+      "own_mode": "synthetic-fallback",
+      "final_image": "031-image33/final.png",
+      "shadow_area": 1393973,
+      "premium_image": "031-image33/premium.png",
+      "ai_shadows_image": "031-image33/ai-shadow.png",
+      "shadow_seconds": 7.811574889346957,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/031-image33.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "031-image33/flux.png"
+    },
+    {
+      "name": "image34.webp",
+      "folder": "032-image34",
+      "status": "ok",
+      "composition_seconds": 0.2694364646449685,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.644824018701911,
+          "save_seconds": 0.11626632139086723,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.13602802716195583,
+          "save_seconds": 0.11611300706863403,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.1798885827884078,
+          "save_seconds": 0.11798745486885309,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.35036678332835436,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "032-image34/final.png",
+      "shadow_area": 42151,
+      "premium_image": "032-image34/premium.png",
+      "ai_shadows_image": "032-image34/ai-shadow.png",
+      "shadow_seconds": 0.644824018701911,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/032-image34.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "032-image34/flux.png"
+    },
+    {
+      "name": "image35.jpg",
+      "folder": "033-image35",
+      "status": "ok",
+      "composition_seconds": 0.10512153338640928,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.24778849724680185,
+          "save_seconds": 0.0591452419757843,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.05338720139116049,
+          "save_seconds": 0.058476220816373825,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.1423429325222969,
+          "save_seconds": 0.0586565975099802,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.17627806030213833,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "033-image35/final.png",
+      "shadow_area": 36005,
+      "premium_image": "033-image35/premium.png",
+      "ai_shadows_image": "033-image35/ai-shadow.png",
+      "shadow_seconds": 0.24778849724680185,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/033-image35.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "033-image35/flux.png"
+    },
+    {
+      "name": "image36.webp",
+      "folder": "034-image36",
+      "status": "ok",
+      "composition_seconds": 0.2843085825443268,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.7326933313161135,
+          "save_seconds": 0.1420332621783018,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.1634300872683525,
+          "save_seconds": 0.14182571414858103,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.1872073970735073,
+          "save_seconds": 0.14307811483740807,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.4269370911642909,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "034-image36/final.png",
+      "shadow_area": 47592,
+      "premium_image": "034-image36/premium.png",
+      "ai_shadows_image": "034-image36/ai-shadow.png",
+      "shadow_seconds": 0.7326933313161135,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/034-image36.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "034-image36/flux.png"
+    },
+    {
+      "name": "image37.jpg",
+      "folder": "035-image37",
+      "status": "ok",
+      "composition_seconds": 0.336441402323544,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.739238384179771,
+          "save_seconds": 0.16755261272192,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.18874620366841555,
+          "save_seconds": 0.16770186740905046,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.2224531201645732,
+          "save_seconds": 0.16938821971416473,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.5046426998451352,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "035-image37/final.png",
+      "shadow_area": 41185,
+      "premium_image": "035-image37/premium.png",
+      "ai_shadows_image": "035-image37/ai-shadow.png",
+      "shadow_seconds": 0.739238384179771,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/035-image37.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "035-image37/flux.png"
+    },
+    {
+      "name": "image38.webp",
+      "folder": "036-image38",
+      "status": "ok",
+      "composition_seconds": 0.2276185005903244,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.6400068961083889,
+          "save_seconds": 0.11405634693801403,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.14090251363813877,
+          "save_seconds": 0.11353112012147903,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.1807215502485633,
+          "save_seconds": 0.11395206302404404,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.3415395300835371,
+      "own_mode": "synthetic-fallback",
+      "final_image": "036-image38/final.png",
+      "shadow_area": 65747,
+      "premium_image": "036-image38/premium.png",
+      "ai_shadows_image": "036-image38/ai-shadow.png",
+      "shadow_seconds": 0.6400068961083889,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/036-image38.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "036-image38/flux.png"
+    },
+    {
+      "name": "image39.jpg",
+      "folder": "037-image39",
+      "status": "ok",
+      "composition_seconds": 0.10876096040010452,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.2872588112950325,
+          "save_seconds": 0.060127669014036655,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.05353665538132191,
+          "save_seconds": 0.05933196563273668,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.14868062268942595,
+          "save_seconds": 0.05994774401187897,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.1794073786586523,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "037-image39/final.png",
+      "shadow_area": 29931,
+      "premium_image": "037-image39/premium.png",
+      "ai_shadows_image": "037-image39/ai-shadow.png",
+      "shadow_seconds": 0.2872588112950325,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/037-image39.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "037-image39/flux.png"
+    },
+    {
+      "name": "image4.webp",
+      "folder": "038-image4",
+      "status": "ok",
+      "composition_seconds": 0.2443838370963931,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.5602174336090684,
+          "save_seconds": 0.12439798656851053,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.13522338308393955,
+          "save_seconds": 0.12360499147325754,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.16407035943120718,
+          "save_seconds": 0.12377067748457193,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.37177365552634,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "038-image4/final.png",
+      "shadow_area": 137591,
+      "premium_image": "038-image4/premium.png",
+      "ai_shadows_image": "038-image4/ai-shadow.png",
+      "shadow_seconds": 0.5602174336090684,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/038-image4.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "038-image4/flux.png"
+    },
+    {
+      "name": "image40.webp",
+      "folder": "039-image40",
+      "status": "ok",
+      "composition_seconds": 0.2473787572234869,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.5439780233427882,
+          "save_seconds": 0.11815084051340818,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.1423738831654191,
+          "save_seconds": 0.11808923911303282,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.16905735153704882,
+          "save_seconds": 0.11809202935546637,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.35433210898190737,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "039-image40/final.png",
+      "shadow_area": 47715,
+      "premium_image": "039-image40/premium.png",
+      "ai_shadows_image": "039-image40/ai-shadow.png",
+      "shadow_seconds": 0.5439780233427882,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/039-image40.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "039-image40/flux.png"
+    },
+    {
+      "name": "image41.webp",
+      "folder": "040-image41",
+      "status": "ok",
+      "composition_seconds": 0.2620633812621236,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.6207246100530028,
+          "save_seconds": 0.13226642739027739,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.14199494011700153,
+          "save_seconds": 0.13250432442873716,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.17387898918241262,
+          "save_seconds": 0.13389309775084257,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.3986638495698571,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "040-image41/final.png",
+      "shadow_area": 85089,
+      "premium_image": "040-image41/premium.png",
+      "ai_shadows_image": "040-image41/ai-shadow.png",
+      "shadow_seconds": 0.6207246100530028,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/040-image41.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "040-image41/flux.png"
+    },
+    {
+      "name": "image42.jpg",
+      "folder": "041-image42",
+      "status": "ok",
+      "composition_seconds": 0.3498795246705413,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.6451994813978672,
+          "save_seconds": 0.1650633653625846,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.17848085053265095,
+          "save_seconds": 0.16495924070477486,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.18162856809794903,
+          "save_seconds": 0.16771037504076958,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.497732981108129,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "041-image42/final.png",
+      "shadow_area": 77695,
+      "premium_image": "041-image42/premium.png",
+      "ai_shadows_image": "041-image42/ai-shadow.png",
+      "shadow_seconds": 0.6451994813978672,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/041-image42.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "041-image42/flux.png"
+    },
+    {
+      "name": "image43.webp",
+      "folder": "042-image43",
+      "status": "ok",
+      "composition_seconds": 0.22078325226902962,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.7292065899819136,
+          "save_seconds": 0.11378449108451605,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.13858964014798403,
+          "save_seconds": 0.11349786166101694,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.1882032686844468,
+          "save_seconds": 0.1142364451661706,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.3415187979117036,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "042-image43/final.png",
+      "shadow_area": 129276,
+      "premium_image": "042-image43/premium.png",
+      "ai_shadows_image": "042-image43/ai-shadow.png",
+      "shadow_seconds": 0.7292065899819136,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/042-image43.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "042-image43/flux.png"
+    },
+    {
+      "name": "image44.jpg",
+      "folder": "043-image44",
+      "status": "ok",
+      "composition_seconds": 0.1097568366676569,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.20549938548356295,
+          "save_seconds": 0.06114213727414608,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.05273833591490984,
+          "save_seconds": 0.06097476091235876,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.1746658580377698,
+          "save_seconds": 0.06376963946968317,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.185886537656188,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "043-image44/final.png",
+      "shadow_area": 47094,
+      "premium_image": "043-image44/premium.png",
+      "ai_shadows_image": "043-image44/ai-shadow.png",
+      "shadow_seconds": 0.20549938548356295,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/043-image44.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "043-image44/flux.png"
+    },
+    {
+      "name": "image45.webp",
+      "folder": "044-image45",
+      "status": "ok",
+      "composition_seconds": 0.22586507629603148,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.55596989300102,
+          "save_seconds": 0.11498178541660309,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.14438688848167658,
+          "save_seconds": 0.11474849842488766,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.188183075748384,
+          "save_seconds": 0.1144507983699441,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.34418108221143484,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "044-image45/final.png",
+      "shadow_area": 34596,
+      "premium_image": "044-image45/premium.png",
+      "ai_shadows_image": "044-image45/ai-shadow.png",
+      "shadow_seconds": 0.55596989300102,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/044-image45.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "044-image45/flux.png"
+    },
+    {
+      "name": "image46.webp",
+      "folder": "045-image46",
+      "status": "ok",
+      "composition_seconds": 0.2611576169729233,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.6064153015613556,
+          "save_seconds": 0.1286441581323743,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.14034103974699974,
+          "save_seconds": 0.12858470622450113,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.18144336435943842,
+          "save_seconds": 0.12866978906095028,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.3858986534178257,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "045-image46/final.png",
+      "shadow_area": 99130,
+      "premium_image": "045-image46/premium.png",
+      "ai_shadows_image": "045-image46/ai-shadow.png",
+      "shadow_seconds": 0.6064153015613556,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/045-image46.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "045-image46/flux.png"
+    },
+    {
+      "name": "image47.jpg",
+      "folder": "046-image47",
+      "status": "ok",
+      "composition_seconds": 0.1151641197502613,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.24104052130132914,
+          "save_seconds": 0.06332351267337799,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.05274844542145729,
+          "save_seconds": 0.06292399950325489,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.17520746868103743,
+          "save_seconds": 0.06310051679611206,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.18934802897274494,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "046-image47/final.png",
+      "shadow_area": 18589,
+      "premium_image": "046-image47/premium.png",
+      "ai_shadows_image": "046-image47/ai-shadow.png",
+      "shadow_seconds": 0.24104052130132914,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/046-image47.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "046-image47/flux.png"
+    },
+    {
+      "name": "image48.webp",
+      "folder": "047-image48",
+      "status": "ok",
+      "composition_seconds": 0.21591308061033487,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.6613672822713852,
+          "save_seconds": 0.12037612870335579,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.131966938264668,
+          "save_seconds": 0.1211461229249835,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.17607512511312962,
+          "save_seconds": 0.12084537465125322,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.3623676262795925,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "047-image48/final.png",
+      "shadow_area": 126244,
+      "premium_image": "047-image48/premium.png",
+      "ai_shadows_image": "047-image48/ai-shadow.png",
+      "shadow_seconds": 0.6613672822713852,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/047-image48.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "047-image48/flux.png"
+    },
+    {
+      "name": "image49.webp",
+      "folder": "048-image49",
+      "status": "ok",
+      "composition_seconds": 0.23853806871920824,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.30946160666644573,
+          "save_seconds": 0.11812242772430182,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.1270355535671115,
+          "save_seconds": 0.11840960662811995,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.18391280621290207,
+          "save_seconds": 0.11923965252935886,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.3557716868817806,
+      "own_mode": "synthetic-fallback",
+      "final_image": "048-image49/final.png",
+      "shadow_area": 94539,
+      "premium_image": "048-image49/premium.png",
+      "ai_shadows_image": "048-image49/ai-shadow.png",
+      "shadow_seconds": 0.30946160666644573,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/048-image49.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "048-image49/flux.png"
+    },
+    {
+      "name": "image5.jpg",
+      "folder": "049-image5",
+      "status": "ok",
+      "composition_seconds": 0.10698063299059868,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.28807097021490335,
+          "save_seconds": 0.05963878706097603,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.052111043594777584,
+          "save_seconds": 0.05954302381724119,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.14931815396994352,
+          "save_seconds": 0.059528122656047344,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.17870993353426456,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "049-image5/final.png",
+      "shadow_area": 52707,
+      "premium_image": "049-image5/premium.png",
+      "ai_shadows_image": "049-image5/ai-shadow.png",
+      "shadow_seconds": 0.28807097021490335,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/049-image5.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "049-image5/flux.png"
+    },
+    {
+      "name": "image50.jpg",
+      "folder": "050-image50",
+      "status": "ok",
+      "composition_seconds": 0.1157194534316659,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.237764080055058,
+          "save_seconds": 0.06437643337994814,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.052266309037804604,
+          "save_seconds": 0.06442820373922586,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.13818354811519384,
+          "save_seconds": 0.06481602601706982,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.19362066313624382,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "050-image50/final.png",
+      "shadow_area": 21291,
+      "premium_image": "050-image50/premium.png",
+      "ai_shadows_image": "050-image50/ai-shadow.png",
+      "shadow_seconds": 0.237764080055058,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/050-image50.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "050-image50/flux.png"
+    },
+    {
+      "name": "image51.webp",
+      "folder": "051-image51",
+      "status": "ok",
+      "composition_seconds": 0.24164045043289661,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.6048552095890045,
+          "save_seconds": 0.11559202801436186,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.13834900222718716,
+          "save_seconds": 0.11585238669067621,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.1932231392711401,
+          "save_seconds": 0.11541813146322966,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.3468625461682677,
+      "own_mode": "synthetic-fallback",
+      "final_image": "051-image51/final.png",
+      "shadow_area": 84070,
+      "premium_image": "051-image51/premium.png",
+      "ai_shadows_image": "051-image51/ai-shadow.png",
+      "shadow_seconds": 0.6048552095890045,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/051-image51.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "051-image51/flux.png"
+    },
+    {
+      "name": "image6.webp",
+      "folder": "052-image6",
+      "status": "ok",
+      "composition_seconds": 0.26697370037436485,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.6582364458590746,
+          "save_seconds": 0.1314920075237751,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.14635503757745028,
+          "save_seconds": 0.13092178013175726,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.1962900822982192,
+          "save_seconds": 0.13227901235222816,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.3946928000077605,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "052-image6/final.png",
+      "shadow_area": 76077,
+      "premium_image": "052-image6/premium.png",
+      "ai_shadows_image": "052-image6/ai-shadow.png",
+      "shadow_seconds": 0.6582364458590746,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/052-image6.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "052-image6/flux.png"
+    },
+    {
+      "name": "image7.jpg",
+      "folder": "053-image7",
+      "status": "ok",
+      "composition_seconds": 0.3698222879320383,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.4965208461508155,
+          "save_seconds": 0.16891020443290472,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.19331031665205956,
+          "save_seconds": 0.16885382123291492,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.1993124820291996,
+          "save_seconds": 0.1696114456281066,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.5073754712939262,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "053-image7/final.png",
+      "shadow_area": 55143,
+      "premium_image": "053-image7/premium.png",
+      "ai_shadows_image": "053-image7/ai-shadow.png",
+      "shadow_seconds": 0.4965208461508155,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/053-image7.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "053-image7/flux.png"
+    },
+    {
+      "name": "image8.webp",
+      "folder": "054-image8",
+      "status": "ok",
+      "composition_seconds": 0.24480106867849827,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.61849026940763,
+          "save_seconds": 0.12206188309937716,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.13857404422014952,
+          "save_seconds": 0.1213581208139658,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.1907392656430602,
+          "save_seconds": 0.12202970124781132,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.36544970516115427,
+      "own_mode": "synthetic-fallback",
+      "final_image": "054-image8/final.png",
+      "shadow_area": 52289,
+      "premium_image": "054-image8/premium.png",
+      "ai_shadows_image": "054-image8/ai-shadow.png",
+      "shadow_seconds": 0.61849026940763,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/054-image8.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "054-image8/flux.png"
+    },
+    {
+      "name": "image9.jpg",
+      "folder": "055-image9",
+      "status": "ok",
+      "composition_seconds": 5.049405677244067,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 5.18701096624136,
+          "save_seconds": 1.7978905830532312,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 3.6088716061785817,
+          "save_seconds": 1.8034347603097558,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.4916083486750722,
+          "save_seconds": 1.8062159456312656,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 5.407541288994253,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "055-image9/final.png",
+      "shadow_area": 1107868,
+      "premium_image": "055-image9/premium.png",
+      "ai_shadows_image": "055-image9/ai-shadow.png",
+      "shadow_seconds": 5.18701096624136,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/055-image9.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "055-image9/flux.png"
+    },
+    {
+      "name": "left.png",
+      "folder": "056-left",
+      "status": "ok",
+      "composition_seconds": 0.3459838693961501,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.843418575823307,
+          "save_seconds": 0.15003958251327276,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.17289327550679445,
+          "save_seconds": 0.14980838540941477,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.19586006179451942,
+          "save_seconds": 0.15190091915428638,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.4517488870769739,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "056-left/final.png",
+      "shadow_area": 36640,
+      "premium_image": "056-left/premium.png",
+      "ai_shadows_image": "056-left/ai-shadow.png",
+      "shadow_seconds": 0.843418575823307,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/056-left.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "056-left/flux.png"
+    },
+    {
+      "name": "rearLeft.png",
+      "folder": "057-rearLeft",
+      "status": "ok",
+      "composition_seconds": 0.2737843757495284,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.6401094356551766,
+          "save_seconds": 0.14202025532722473,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.15562528278678656,
+          "save_seconds": 0.14208067581057549,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.18059733975678682,
+          "save_seconds": 0.14333191514015198,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.4274328462779522,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "057-rearLeft/final.png",
+      "shadow_area": 41893,
+      "premium_image": "057-rearLeft/premium.png",
+      "ai_shadows_image": "057-rearLeft/ai-shadow.png",
+      "shadow_seconds": 0.6401094356551766,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/057-rearLeft.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "057-rearLeft/flux.png"
+    },
+    {
+      "name": "rearRight.png",
+      "folder": "058-rearRight",
+      "status": "ok",
+      "composition_seconds": 0.2907739356160164,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.6713485075160861,
+          "save_seconds": 0.1391933262348175,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.15601702313870192,
+          "save_seconds": 0.13873230200260878,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.17180900741368532,
+          "save_seconds": 0.1408352656289935,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.4187608938664198,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "058-rearRight/final.png",
+      "shadow_area": 66433,
+      "premium_image": "058-rearRight/premium.png",
+      "ai_shadows_image": "058-rearRight/ai-shadow.png",
+      "shadow_seconds": 0.6713485075160861,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/058-rearRight.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "058-rearRight/flux.png"
+    },
+    {
+      "name": "right.png",
+      "folder": "059-right",
+      "status": "ok",
+      "composition_seconds": 0.2996819242835045,
+      "variants": {
+        "final": {
+          "method": "own",
+          "compute_seconds": 0.6378936311230063,
+          "save_seconds": 0.15039522759616375,
+          "changed_pixels": 0
+        },
+        "premium": {
+          "method": "extract",
+          "compute_seconds": 0.17225435841828585,
+          "save_seconds": 0.15140068996697664,
+          "changed_pixels": 0
+        },
+        "ai_shadows": {
+          "method": "carshadownet-v1",
+          "compute_seconds": 0.18559962883591652,
+          "save_seconds": 0.15184067282825708,
+          "changed_pixels": 0
+        }
+      },
+      "save_seconds": 0.4536365903913975,
+      "own_mode": "preserved-original-shadow",
+      "final_image": "059-right/final.png",
+      "shadow_area": 38663,
+      "premium_image": "059-right/premium.png",
+      "ai_shadows_image": "059-right/ai-shadow.png",
+      "shadow_seconds": 0.6378936311230063,
+      "protected_pixel_change": 0,
+      "background": "backgrounds/059-right.png",
+      "max_original_opaque_pixel_change": 0,
+      "flux_image": "059-right/flux.png"
+    }
+  ],
+  "notes": "GPU stages run sequentially; model loading is shared across images. Visual quality is not automatically accepted.",
+  "ai_load_seconds": 1.490307447500527,
+  "segmentation_flux_worker_wall_seconds": 293.1355486130342,
+  "wall_seconds": 547.5488804327324,
+  "finished_at": "2026-12-24T04:57:26.443713+00:00",
+  "segmentation_startups": [
+    {
+      "seconds": 1.4076903434470296,
+      "model": "u2net",
+      "device": "cuda",
+      "roles": [
+        "generated"
+      ],
+      "persistent_reuse": false,
+      "providers": [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider"
+      ],
+      "note": "Includes first-use weight download if not cached; no warm-up excluded."
+    },
+    {
+      "seconds": 7.408687732182443,
+      "model": "birefnet-general",
+      "device": "cuda",
+      "roles": [
+        "original"
+      ],
+      "persistent_reuse": false,
+      "providers": [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider"
+      ],
+      "note": "Includes first-use weight download if not cached; no warm-up excluded."
+    }
+  ],
+  "flux_startup": {
+    "seconds": 3.449146148748696,
+    "model": "black-forest-labs/FLUX.2-klein-4B",
+    "revision": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "offload": false,
+    "persistent_reuse": false
+  }
+}

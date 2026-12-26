@@ -1,0 +1,374 @@
+{
+  "scene": "a realistic clean outdoor dealership parking lot, level textured asphalt, subtle parking lines, distant trees and low commercial buildings, daylight",
+  "seed": 42,
+  "flux_size": 768,
+  "flux_offload": false,
+  "cpu_threads": 4,
+  "shadow_method": "own",
+  "removal_margin": 0.5,
+  "premium": true,
+  "ai_shadows": true,
+  "keep_stages": false,
+  "persistent": false,
+  "seg_device": "cuda",
+  "original_seg_model": "birefnet-general",
+  "generated_seg_model": "u2net",
+  "reuse_run": null,
+  "started_at": "2026-12-24T04:48:18.894831+00:00",
+  "cases": [
+    {
+      "name": "back.png",
+      "source": "/workspace/removeBG3-astra/images/back.png",
+      "folder": "001-back",
+      "seed": 42
+    },
+    {
+      "name": "front.png",
+      "source": "/workspace/removeBG3-astra/images/front.png",
+      "folder": "002-front",
+      "seed": 44
+    },
+    {
+      "name": "frontLeft.png",
+      "source": "/workspace/removeBG3-astra/images/frontLeft.png",
+      "folder": "003-frontLeft",
+      "seed": 46
+    },
+    {
+      "name": "frontRight.png",
+      "source": "/workspace/removeBG3-astra/images/frontRight.png",
+      "folder": "004-frontRight",
+      "seed": 48
+    },
+    {
+      "name": "image1.jpg",
+      "source": "/workspace/removeBG3-astra/images/image1.jpg",
+      "folder": "005-image1",
+      "seed": 50
+    },
+    {
+      "name": "image10.webp",
+      "source": "/workspace/removeBG3-astra/images/image10.webp",
+      "folder": "006-image10",
+      "seed": 52
+    },
+    {
+      "name": "image11.jpg",
+      "source": "/workspace/removeBG3-astra/images/image11.jpg",
+      "folder": "007-image11",
+      "seed": 54
+    },
+    {
+      "name": "image12.webp",
+      "source": "/workspace/removeBG3-astra/images/image12.webp",
+      "folder": "008-image12",
+      "seed": 56
+    },
+    {
+      "name": "image13.jpg",
+      "source": "/workspace/removeBG3-astra/images/image13.jpg",
+      "folder": "009-image13",
+      "seed": 58
+    },
+    {
+      "name": "image14.webp",
+      "source": "/workspace/removeBG3-astra/images/image14.webp",
+      "folder": "010-image14",
+      "seed": 60
+    },
+    {
+      "name": "image15.jpg",
+      "source": "/workspace/removeBG3-astra/images/image15.jpg",
+      "folder": "011-image15",
+      "seed": 62
+    },
+    {
+      "name": "image16.webp",
+      "source": "/workspace/removeBG3-astra/images/image16.webp",
+      "folder": "012-image16",
+      "seed": 64
+    },
+    {
+      "name": "image17.jpg",
+      "source": "/workspace/removeBG3-astra/images/image17.jpg",
+      "folder": "013-image17",
+      "seed": 66
+    },
+    {
+      "name": "image18.webp",
+      "source": "/workspace/removeBG3-astra/images/image18.webp",
+      "folder": "014-image18",
+      "seed": 68
+    },
+    {
+      "name": "image19.jpg",
+      "source": "/workspace/removeBG3-astra/images/image19.jpg",
+      "folder": "015-image19",
+      "seed": 70
+    },
+    {
+      "name": "image2.webp",
+      "source": "/workspace/removeBG3-astra/images/image2.webp",
+      "folder": "016-image2",
+      "seed": 72
+    },
+    {
+      "name": "image20.webp",
+      "source": "/workspace/removeBG3-astra/images/image20.webp",
+      "folder": "017-image20",
+      "seed": 74
+    },
+    {
+      "name": "image21.jpg",
+      "source": "/workspace/removeBG3-astra/images/image21.jpg",
+      "folder": "018-image21",
+      "seed": 76
+    },
+    {
+      "name": "image22.webp",
+      "source": "/workspace/removeBG3-astra/images/image22.webp",
+      "folder": "019-image22",
+      "seed": 78
+    },
+    {
+      "name": "image23.jpg",
+      "source": "/workspace/removeBG3-astra/images/image23.jpg",
+      "folder": "020-image23",
+      "seed": 80
+    },
+    {
+      "name": "image24.webp",
+      "source": "/workspace/removeBG3-astra/images/image24.webp",
+      "folder": "021-image24",
+      "seed": 82
+    },
+    {
+      "name": "image25.jpg",
+      "source": "/workspace/removeBG3-astra/images/image25.jpg",
+      "folder": "022-image25",
+      "seed": 84
+    },
+    {
+      "name": "image26.webp",
+      "source": "/workspace/removeBG3-astra/images/image26.webp",
+      "folder": "023-image26",
+      "seed": 86
+    },
+    {
+      "name": "image27.jpg",
+      "source": "/workspace/removeBG3-astra/images/image27.jpg",
+      "folder": "024-image27",
+      "seed": 88
+    },
+    {
+      "name": "image28.webp",
+      "source": "/workspace/removeBG3-astra/images/image28.webp",
+      "folder": "025-image28",
+      "seed": 90
+    },
+    {
+      "name": "image29.jpg",
+      "source": "/workspace/removeBG3-astra/images/image29.jpg",
+      "folder": "026-image29",
+      "seed": 92
+    },
+    {
+      "name": "image3.jpg",
+      "source": "/workspace/removeBG3-astra/images/image3.jpg",
+      "folder": "027-image3",
+      "seed": 94
+    },
+    {
+      "name": "image30.webp",
+      "source": "/workspace/removeBG3-astra/images/image30.webp",
+      "folder": "028-image30",
+      "seed": 96
+    },
+    {
+      "name": "image31.jpg",
+      "source": "/workspace/removeBG3-astra/images/image31.jpg",
+      "folder": "029-image31",
+      "seed": 98
+    },
+    {
+      "name": "image32.webp",
+      "source": "/workspace/removeBG3-astra/images/image32.webp",
+      "folder": "030-image32",
+      "seed": 100
+    },
+    {
+      "name": "image33.jpg",
+      "source": "/workspace/removeBG3-astra/images/image33.jpg",
+      "folder": "031-image33",
+      "seed": 102
+    },
+    {
+      "name": "image34.webp",
+      "source": "/workspace/removeBG3-astra/images/image34.webp",
+      "folder": "032-image34",
+      "seed": 104
+    },
+    {
+      "name": "image35.jpg",
+      "source": "/workspace/removeBG3-astra/images/image35.jpg",
+      "folder": "033-image35",
+      "seed": 106
+    },
+    {
+      "name": "image36.webp",
+      "source": "/workspace/removeBG3-astra/images/image36.webp",
+      "folder": "034-image36",
+      "seed": 108
+    },
+    {
+      "name": "image37.jpg",
+      "source": "/workspace/removeBG3-astra/images/image37.jpg",
+      "folder": "035-image37",
+      "seed": 110
+    },
+    {
+      "name": "image38.webp",
+      "source": "/workspace/removeBG3-astra/images/image38.webp",
+      "folder": "036-image38",
+      "seed": 112
+    },
+    {
+      "name": "image39.jpg",
+      "source": "/workspace/removeBG3-astra/images/image39.jpg",
+      "folder": "037-image39",
+      "seed": 114
+    },
+    {
+      "name": "image4.webp",
+      "source": "/workspace/removeBG3-astra/images/image4.webp",
+      "folder": "038-image4",
+      "seed": 116
+    },
+    {
+      "name": "image40.webp",
+      "source": "/workspace/removeBG3-astra/images/image40.webp",
+      "folder": "039-image40",
+      "seed": 118
+    },
+    {
+      "name": "image41.webp",
+      "source": "/workspace/removeBG3-astra/images/image41.webp",
+      "folder": "040-image41",
+      "seed": 120
+    },
+    {
+      "name": "image42.jpg",
+      "source": "/workspace/removeBG3-astra/images/image42.jpg",
+      "folder": "041-image42",
+      "seed": 122
+    },
+    {
+      "name": "image43.webp",
+      "source": "/workspace/removeBG3-astra/images/image43.webp",
+      "folder": "042-image43",
+      "seed": 124
+    },
+    {
+      "name": "image44.jpg",
+      "source": "/workspace/removeBG3-astra/images/image44.jpg",
+      "folder": "043-image44",
+      "seed": 126
+    },
+    {
+      "name": "image45.webp",
+      "source": "/workspace/removeBG3-astra/images/image45.webp",
+      "folder": "044-image45",
+      "seed": 128
+    },
+    {
+      "name": "image46.webp",
+      "source": "/workspace/removeBG3-astra/images/image46.webp",
+      "folder": "045-image46",
+      "seed": 130
+    },
+    {
+      "name": "image47.jpg",
+      "source": "/workspace/removeBG3-astra/images/image47.jpg",
+      "folder": "046-image47",
+      "seed": 132
+    },
+    {
+      "name": "image48.webp",
+      "source": "/workspace/removeBG3-astra/images/image48.webp",
+      "folder": "047-image48",
+      "seed": 134
+    },
+    {
+      "name": "image49.webp",
+      "source": "/workspace/removeBG3-astra/images/image49.webp",
+      "folder": "048-image49",
+      "seed": 136
+    },
+    {
+      "name": "image5.jpg",
+      "source": "/workspace/removeBG3-astra/images/image5.jpg",
+      "folder": "049-image5",
+      "seed": 138
+    },
+    {
+      "name": "image50.jpg",
+      "source": "/workspace/removeBG3-astra/images/image50.jpg",
+      "folder": "050-image50",
+      "seed": 140
+    },
+    {
+      "name": "image51.webp",
+      "source": "/workspace/removeBG3-astra/images/image51.webp",
+      "folder": "051-image51",
+      "seed": 142
+    },
+    {
+      "name": "image6.webp",
+      "source": "/workspace/removeBG3-astra/images/image6.webp",
+      "folder": "052-image6",
+      "seed": 144
+    },
+    {
+      "name": "image7.jpg",
+      "source": "/workspace/removeBG3-astra/images/image7.jpg",
+      "folder": "053-image7",
+      "seed": 146
+    },
+    {
+      "name": "image8.webp",
+      "source": "/workspace/removeBG3-astra/images/image8.webp",
+      "folder": "054-image8",
+      "seed": 148
+    },
+    {
+      "name": "image9.jpg",
+      "source": "/workspace/removeBG3-astra/images/image9.jpg",
+      "folder": "055-image9",
+      "seed": 150
+    },
+    {
+      "name": "left.png",
+      "source": "/workspace/removeBG3-astra/images/left.png",
+      "folder": "056-left",
+      "seed": 152
+    },
+    {
+      "name": "rearLeft.png",
+      "source": "/workspace/removeBG3-astra/images/rearLeft.png",
+      "folder": "057-rearLeft",
+      "seed": 154
+    },
+    {
+      "name": "rearRight.png",
+      "source": "/workspace/removeBG3-astra/images/rearRight.png",
+      "folder": "058-rearRight",
+      "seed": 156
+    },
+    {
+      "name": "right.png",
+      "source": "/workspace/removeBG3-astra/images/right.png",
+      "folder": "059-right",
+      "seed": 158
+    }
+  ]
+}

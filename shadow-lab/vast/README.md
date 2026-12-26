@@ -39,6 +39,76 @@ save times are in `summary.json`.
 Delete no caches when updating. For a fresh terminal-only installation run
 bash shadow-lab/flux_gps/setup.sh before the first test.
 
+## Try FLUX 3 Image Klein 5.6B from the terminal
+
+`--Flux5` selects [Black Forest Labs' distilled FLUX 3 Image Klein](https://huggingface.co/black-forest-labs/flux-3-image-klein)
+for the scene and the empty background. The CLI without the flag and the API
+continue to use FLUX.2 Klein 4B. Both models use the existing segmentation,
+original-pixel checks and shadow options.
+
+Open the model page, review the FLUX Kommunity License and accept the access
+conditions with your Hugging Face account. Use a [read token](https://huggingface.co/settings/tokens)
+with permission to download the gated model. On a Vast instance with the
+usual 4B setup, run the following once from the repository root.
+
+    bash shadow-lab/flux_gps/setup-flux5.sh
+
+Setup uses your existing Hugging Face login or `HF_TOKEN`. If neither is set,
+paste the token at the hidden terminal prompt. The script verifies access
+before installing the optional environment. Allow space for about 20 GB of
+weights plus a separate PyTorch environment in `.cache/flux5/`. The flag
+works without ComfyUI or a hosted inference service.
+
+Compare the same photo with both models, then try all eight views.
+
+    bash shadow-lab/vast/test-startup.sh --limit 1 --seed 42
+    bash shadow-lab/vast/test-startup.sh --Flux5 --limit 1 --seed 42
+    bash shadow-lab/vast/test-startup.sh --Flux5 --eight-views --premium
+
+Each command prints a new output directory. Compare `final.png` and
+`flux.png` in the two first-photo folders. Check `timings.txt` for elapsed
+time and `flux-startup.json` for the exact model and revision.
+
+The optional worker loads once per batch, uses automatic CPU offload and
+runs 16 steps per edit. It runs separately even when the 4B service is
+active. The 4B service can reuse a warm model and takes four steps per
+edit, so compare model load time and the two edit times separately.
+The optional worker builds full scene captions from the background
+description instead of loading the separate 9B prompt expander.
+Use `--prompt` to specify a background. Omit `--reuse-run` when switching
+models since that option skips both edits.
+
+## Try scene-guided shadows
+
+For a single opt-in batch from the repository root, run
+
+    VEHICLE_SCENE_SHADOWS=1 bash shadow-lab/vast/test-startup.sh --eight-views --premium
+
+This changes the own renderer for `final.png` only. It estimates the cast
+outline, intensity and one tint from visible pavement in the existing FLUX
+scene and empty background. It reconstructs shadow under the original tires
+and darkens only the empty background. It requires no additional model or
+FLUX call. `--premium` still adds the separate Method A result.
+
+The renderer looks for tire contact along the original lower outline.
+It checks for light under high chassis and lets faint shadows soften farther
+from the car. It restores every original pixel with nonzero mask alpha and
+checks the saved PNG. This preserves dealer graphics on the vehicle too.
+If a tire or mirror is missing from the original mask, inspect the cutout
+before adjusting the shadow.
+
+If alignment or ground evidence is insufficient, it falls back to the
+guarded source/contact algorithm. Check `own_mode` and `scene_shadow.reason`
+in each case in `summary.json`. An accepted estimate still needs visual
+review. Check clipped tires, mask edges, reflections and any objects left
+in the generated background. The pixel check covers only the mask.
+
+Omit the environment variable to use the existing default. To test only
+the guarded source version, use `VEHICLE_GUARDED_SHADOWS=1` instead.
+The scene option takes precedence if both are set. These are process
+settings. They add no request fields and do not change a running API from
+a separate terminal.
+
 ## Choose a background
 
 Describe the surroundings, floor and lighting. One prompt applies to the whole batch.

@@ -1,0 +1,4 @@
+{
+  "scene": "Edit this photograph. Replace only the surroundings with: a realistic clean outdoor dealership parking lot, level textured asphalt, subtle parking lines, distant trees and low commercial buildings, daylight. Keep the same vehicle at exactly the same position, size and orientation. Keep the original camera viewpoint, perspective and framing. The road must meet the existing tyre contact points. Match the environment lighting to the light and reflections already on the vehicle. Photorealistic automotive photograph. No additional vehicles, people, text or watermarks.",
+  "removal": "Remove the entire vehicle from this image, including all tyres, mirrors, windows, vehicle reflections and its entire cast shadow. Fill the removed area with continuous empty pavement and the scene behind it. Preserve the same camera viewpoint, perspective, horizon, buildings and lighting. An empty scene with no vehicles, no vehicle-shaped shadows and no replacement objects."
+}

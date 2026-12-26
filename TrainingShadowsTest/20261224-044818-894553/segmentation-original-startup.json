@@ -1,0 +1,14 @@
+{
+  "seconds": 7.408687732182443,
+  "model": "birefnet-general",
+  "device": "cuda",
+  "roles": [
+    "original"
+  ],
+  "persistent_reuse": false,
+  "providers": [
+    "CUDAExecutionProvider",
+    "CPUExecutionProvider"
+  ],
+  "note": "Includes first-use weight download if not cached; no warm-up excluded."
+}

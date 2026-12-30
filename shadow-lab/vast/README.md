@@ -39,45 +39,6 @@ save times are in `summary.json`.
 Delete no caches when updating. For a fresh terminal-only installation run
 bash shadow-lab/flux_gps/setup.sh before the first test.
 
-## Try FLUX 3 Image Klein 5.6B from the terminal
-
-`--Flux5` selects [Black Forest Labs' distilled FLUX 3 Image Klein](https://huggingface.co/black-forest-labs/flux-3-image-klein)
-for the scene and the empty background. The CLI without the flag and the API
-continue to use FLUX.2 Klein 4B. Both models use the existing segmentation,
-original-pixel checks and shadow options.
-
-Open the model page, review the FLUX Kommunity License and accept the access
-conditions with your Hugging Face account. Use a [read token](https://huggingface.co/settings/tokens)
-with permission to download the gated model. On a Vast instance with the
-usual 4B setup, run the following once from the repository root.
-
-    bash shadow-lab/flux_gps/setup-flux5.sh
-
-Setup uses your existing Hugging Face login or `HF_TOKEN`. If neither is set,
-paste the token at the hidden terminal prompt. The script verifies access
-before installing the optional environment. Allow space for about 20 GB of
-weights plus a separate PyTorch environment in `.cache/flux5/`. The flag
-works without ComfyUI or a hosted inference service.
-
-Compare the same photo with both models, then try all eight views.
-
-    bash shadow-lab/vast/test-startup.sh --limit 1 --seed 42
-    bash shadow-lab/vast/test-startup.sh --Flux5 --limit 1 --seed 42
-    bash shadow-lab/vast/test-startup.sh --Flux5 --eight-views --premium
-
-Each command prints a new output directory. Compare `final.png` and
-`flux.png` in the two first-photo folders. Check `timings.txt` for elapsed
-time and `flux-startup.json` for the exact model and revision.
-
-The optional worker loads once per batch, uses automatic CPU offload and
-runs 16 steps per edit. It runs separately even when the 4B service is
-active. The 4B service can reuse a warm model and takes four steps per
-edit, so compare model load time and the two edit times separately.
-The optional worker builds full scene captions from the background
-description instead of loading the separate 9B prompt expander.
-Use `--prompt` to specify a background. Omit `--reuse-run` when switching
-models since that option skips both edits.
-
 ## Try scene-guided shadows
 
 For a single opt-in batch from the repository root, run

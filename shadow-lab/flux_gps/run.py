@@ -1,6 +1,5 @@
 """Batch original-preserving Flux scene editing with CPU shadows."""
 import argparse
-from contextlib import contextmanager
 import csv
 import shutil
 import numpy as np
@@ -23,24 +22,6 @@ sys.path.insert(0, str(ROOT))
 EXTENSIONS = {'.jpg','.jpeg','.png','.webp','.bmp','.tif','.tiff'}
 
 
-@contextmanager
-def model_slot(flux5):
-    """Keep the optional batch exclusive with CLI and API jobs using run.py."""
-    if not flux5 and not (ROOT/'.cache/flux5').exists():
-        yield
-        return
-    import fcntl
-    with (ROOT/'.cache/flux5/dispatch.lock').open('a') as guard:
-        # Existing 4B jobs still use the resident's own serial queue.
-        fcntl.flock(guard, fcntl.LOCK_EX if flux5 else fcntl.LOCK_SH)
-        if flux5 and (ROOT/'.cache/resident/service.sock').is_socket():
-            # The 4B broker answers only after its current job has finished
-            # and its weights are back on CPU. Never send it a 5B manifest.
-            from resident import request
-            request({'command': 'status'})
-        yield
-
-
 def run_workers(manifest_path, flux_python):
     """One GPU owner at a time; process exit releases ORT/Flux allocations."""
     folder = manifest_path.parent
@@ -56,16 +37,10 @@ def run_workers(manifest_path, flux_python):
         label = name + ('-'+extra[-1] if extra else '')
         print('Starting', label, '— GPU stages run sequentially.', flush=True)
         tick = time.perf_counter()
-        options = {}
-        if name == 'flux_worker' and manifest.get('flux5'):
-            env = dict(os.environ, HF_HUB_OFFLINE='1', PYTHONNOUSERSITE='1')
-            for key in ('HF_TOKEN', 'HUGGING_FACE_HUB_TOKEN', 'VEHICLE_API_KEY', 'PYTHONPATH'):
-                env.pop(key, None)
-            options['env'] = env
         with (folder/(label+'.log')).open('w') as log:
             child = subprocess.Popen([str(python), '-u', str(Path(__file__).with_name(name+'.py')),
                                       str(manifest_path), *extra], stdout=log, stderr=subprocess.STDOUT,
-                                     start_new_session=True, **options)
+                                     start_new_session=True)
             try:
                 code = child.wait()
                 if code:
@@ -123,8 +98,6 @@ def export_timings(folder, summary, manifest):
              'Loading is shared across images. First prediction includes any first-use warm-up.']
     if manifest.get('persistent'):
         lines.append('Persistent request: model disk loading was paid at service startup. Transfers and request IO are included. First request includes warm-up.')
-    if manifest.get('flux5'):
-        lines.append(f"Model: {manifest['flux_model']} | {manifest['flux_steps']} steps/edit")
     lines.append(f"Flux load: {summary.get('flux_startup',{}).get('seconds',0):.2f}s")
     for startup in summary['segmentation_startups']:
         lines.append(f"Segmentation load {startup['model']} ({','.join(startup['roles'])}): {startup['seconds']:.2f}s")
@@ -311,8 +284,6 @@ def main():
                         help='Background description for this batch. Defaults to a daylight dealership lot.')
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--flux-size', type=int, choices=(512,768,1024), default=768)
-    parser.add_argument('--Flux5', '--flux5', dest='flux5', action='store_true',
-                        help='Use distilled FLUX 3 Image Klein 5.6B for both edits. Default is FLUX.2 Klein 4B.')
     parser.add_argument('--flux-offload', action='store_true', help='Lower VRAM, potentially slower')
     parser.add_argument('--cpu-threads', type=int, default=4)
     parser.add_argument('--shadow-method', choices=('own','extract','direct'), default='own', help='Override the default final image method')
@@ -329,8 +300,6 @@ def main():
     parser.add_argument('--persistent', action='store_true', help='Use the running local model service')
     args = parser.parse_args()
     args.scene = args.scene.strip()
-    if args.flux5 and args.reuse_run:
-        parser.error('--Flux5 needs a fresh run. Omit --reuse-run to generate both edits.')
     if args.reuse_run and args.scene:
         parser.error('A new background requires a fresh run. Omit --reuse-run when using --prompt.')
     args.scene = args.scene or DEFAULT_SCENE
@@ -377,15 +346,7 @@ def main():
     if not images:
         parser.error('No supported photos in the images folder')
     flux_python = ROOT/'.venv-flux/bin/python'
-    if args.flux5:
-        import flux5
-        if not flux5.ready():
-            parser.error(f'FLUX 3 Image Klein is not installed. Run {flux5.SETUP} first.')
-        flux_python = flux5.PYTHON
-        args.flux_offload = True
-        args.persistent = False
-        print('Using FLUX 3 Image Klein 5.6B in an isolated batch. Loading once for both edits.', flush=True)
-    elif not args.reuse_run and (not flux_python.exists() or not (CACHE/'ready.json').exists()):
+    if not args.reuse_run and (not flux_python.exists() or not (CACHE/'ready.json').exists()):
         parser.error('Run bash shadow-lab/flux_gps/setup.sh from the repository root first')
     folder = (args.out or ROOT/'outputs/flux-gps'/datetime.now().strftime('%Y%m%d-%H%M%S-%f')).resolve()
     if folder.exists():
@@ -398,12 +359,6 @@ def main():
                     premium=args.premium, ai_shadows=args.ai_shadows, keep_stages=args.keep_stages, persistent=args.persistent, seg_device=args.seg_device, original_seg_model=args.original_seg_model, generated_seg_model=args.generated_seg_model,
                     reuse_run=str(args.reuse_run) if args.reuse_run else None, started_at=datetime.now(timezone.utc).isoformat(), cases=[])
     summary = {'persistent':args.persistent, 'status': 'running', 'cases': [], 'notes': 'GPU stages run sequentially; model loading is shared across images. Visual quality is not automatically accepted.'}
-    if args.flux5:
-        manifest.update(flux5=True, flux_model=flux5.MODEL_ID, flux_revision=flux5.REVISION,
-                        flux_steps=flux5.STEPS)
-    elif args.reuse_run and previous.get('flux5'):
-        for key in ('flux5', 'flux_model', 'flux_revision', 'flux_steps'):
-            manifest[key] = previous[key]
     try:
         for index, path in enumerate(images, 1):
             name = f'{index:03d}-'+re.sub(r'[^\w.-]+','_',path.stem)[:70]
@@ -443,11 +398,10 @@ def main():
             ai_predict = load_predictor(args.cpu_threads)
             summary['ai_load_seconds'] = time.perf_counter()-tick
             tick = time.perf_counter()
-        with model_slot(args.flux5):
-            if args.persistent:
-                request({'command':'prepare','manifest':str(folder/'manifest.json')})
-            else:
-                run_workers(folder/'manifest.json', flux_python)
+        if args.persistent:
+            request({'command':'prepare','manifest':str(folder/'manifest.json')})
+        else:
+            run_workers(folder/'manifest.json', flux_python)
         summary['segmentation_flux_worker_wall_seconds'] = time.perf_counter()-tick
         for row in summary['cases']:
             if row['status'] == 'failed':

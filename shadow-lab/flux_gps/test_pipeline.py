@@ -6,14 +6,44 @@ import sys
 import tempfile
 from types import SimpleNamespace
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import numpy as np
 from PIL import Image
 import common
+import flux_worker
 import run as pipeline
 
 
 class PipelineTests(unittest.TestCase):
+    def test_klein_4b_handles_both_edits(self):
+        torch, diffusers = Mock(), Mock()
+        torch.cuda.get_device_name.return_value = 'test GPU'
+        torch.cuda.max_memory_allocated.return_value = 0
+        torch.inference_mode = contextlib.nullcontext
+        torch.Generator.return_value.manual_seed.side_effect = lambda seed: seed
+        load = diffusers.Flux2KleinPipeline.from_pretrained
+        scene = Image.new('RGB', (96, 64), 'gray')
+        load.return_value.side_effect = [SimpleNamespace(images=[scene]),
+                                        SimpleNamespace(images=[Image.new('RGB', scene.size)])]
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(sys.modules, torch=torch, diffusers=diffusers):
+            root = Path(tmp)
+            item = root/'001-car'
+            item.mkdir()
+            image, coords = common.reference_image(Image.new('RGB', (90, 64)), 768)
+            image.save(item/'02-flux-reference.png')
+            common.write_json(item/'coordinates.json', coords)
+            common.write_json(root/'manifest.json', dict(scene='a showroom', flux_offload=False,
+                              cases=[dict(name='car.png', folder=item.name, seed=42)]))
+            flux_worker.main(root/'manifest.json')
+            self.assertEqual(common.read_json(root/'flux-startup.json')['model'], 'black-forest-labs/FLUX.2-klein-4B')
+            self.assertEqual(common.read_json(item/'flux-report.json')['status'], 'ok')
+        load.assert_called_once()
+        first, second = [c.kwargs for c in load.return_value.call_args_list]
+        self.assertIs(second['image'], scene)
+        self.assertEqual((first['prompt'], second['prompt']), common.flux_prompts('a showroom'))
+        self.assertEqual((first['generator'], second['generator']), (42, 43))
+        self.assertEqual((first['num_inference_steps'], second['num_inference_steps']), (4, 4))
+
     def test_original_pixels_and_soft_edges(self):
         original = Image.fromarray(np.full((80,100,3), [51,123,201], np.uint8))
         bg = Image.fromarray(np.full((80,100,3), [210,180,90], np.uint8))

@@ -301,11 +301,16 @@ def gpu():
     from run import run_workers
     DIRECTORY.mkdir(parents=True, exist_ok=True)
     with ExitStack() as stack:
+        resident = False
         try:
             for path in (ROOT/'.cache/vehicle-service.lock', DIRECTORY/'service.lock'):
                 handle = stack.enter_context(path.open('a'))
                 fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
+            resident = True
+        # End the handled lock exception before invoking the resident. Otherwise
+        # a GPU error also prints a misleading "resource temporarily unavailable".
+        if resident:
             if not (DIRECTORY/'service.sock').is_socket():
                 raise RuntimeError('Vast startup or another job is active. Check /workspace/vehicle-startup.log and rerun.')
             config = request({'command': 'status'})['config']

@@ -36,9 +36,16 @@ fi
 echo "Checking CUDA segmentation ($ORIGINAL_MODEL, $GENERATED_MODEL), timeout 5 minutes"
 env -u VEHICLE_API_KEY INFERENCE_DEVICE=cuda timeout -k 10s 300s .venv-gps/bin/python -u - <<'PY'
 import os,torch
+import numpy as np
 from vehicle_pipeline.segmentation import Segmenter
+sample = np.zeros((128, 192, 3), dtype=np.uint8)
+sample[32:96, 32:160] = 180
 for name in dict.fromkeys([os.environ['ORIGINAL_MODEL'],os.environ['GENERATED_MODEL']]):
-    print(name,Segmenter(model=name,threads=4).providers, flush=True)
+    model = Segmenter(model=name,threads=4)
+    if model.predict(sample).shape != sample.shape[:2]:
+        raise SystemExit(f'{name} returned a misaligned mask during CUDA preflight')
+    print(name, model.providers, 'inference passed', flush=True)
+    del model
 PY
 echo "Starting resident models and local API supervisor"
 exec .venv-gps/bin/python -u shadow-lab/vast/supervise.py
